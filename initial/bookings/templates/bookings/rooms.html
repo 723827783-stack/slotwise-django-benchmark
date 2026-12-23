@@ -1,0 +1,15 @@
+{% extends "bookings/base.html" %}
+{% block title %}Rooms · Slotwise{% endblock %}
+{% block content %}
+<h1>Book a room</h1>
+<p>Pick a room to see its day view and reserve a slot.</p>
+<ul class="rooms">
+{% for room in rooms %}
+  <li class="room-card">
+    <h2><a href="{% url 'room_day' room.slug %}">{{ room.name }}</a></h2>
+    <p>{{ room.description }}</p>
+    <p class="meta">Capacity {{ room.capacity }} &middot; <a href="{% url 'room_day' room.slug %}">Open day view</a></p>
+  </li>
+{% endfor %}
+</ul>
+{% endblock %}
