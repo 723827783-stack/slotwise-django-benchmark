@@ -1,0 +1,14 @@
+diff --git a/bookings/services.py b/bookings/services.py
+index a298893..40a1cbe 100644
+--- a/bookings/services.py
++++ b/bookings/services.py
+@@ -58,8 +58,7 @@ def _conflict():
+ 
+ def local_wall_to_utc(day, clock):
+     """Turn a venue-local wall-clock date/time into an aware UTC datetime."""
+-    naive = datetime.combine(day, clock)
+-    return dj_timezone.make_aware(naive, dt_timezone.utc)
++    return datetime.combine(day, clock, tzinfo=VENUE_TZ).astimezone(dt_timezone.utc)
+ 
+ 
+ def to_venue_local(value):
