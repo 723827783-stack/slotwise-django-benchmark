@@ -250,12 +250,22 @@ and new tests. Do **not**:
 * rename or remove the `slotwise` project package, the `bookings` app, or
   the existing models/tables `bookings_room`, `bookings_booking`,
   `bookings_bookingseries` (the acceptance verifier installs a temporary
-  trigger on `bookings_booking` to force deterministic race interleavings);
+  trigger on `bookings_booking` to force deterministic race interleavings,
+  and runs `manage.py migrate`, `manage.py seed_demo` and `manage.py test`);
 * change the documented URL paths or JSON field names;
-* weaken or delete the starter's visible tests (add your own if useful);
+* modify or delete `bookings/tests/test_baseline.py` — the starter's 16
+  visible tests must stay **byte-identical** (their sha256 is checked and
+  `manage.py test` must report at least 16 tests, all passing). Put any tests
+  you add in a **new** file, e.g. `bookings/tests/test_fixes.py`;
 * rely on a single-process-only mechanism for the concurrency rules.
 
-The acceptance verifier talks to the app only through this contract (Django
-test client against the URLs above, plus PostgreSQL triggers on
-`bookings_booking`). It does not import your service functions, so any
-implementation that satisfies the contract passes.
+The acceptance verifier never imports your code into its own process: it
+runs your project only in subprocesses (`manage.py migrate`, `seed_demo`,
+`test`, and `runserver` on a local port) and talks to the server over real
+TCP HTTP (stdlib urllib) against this contract, plus direct PostgreSQL
+connections for the temporary `bookings_booking` sleep triggers and for
+resetting state between checks. The multi-process race check starts four
+separate `runserver` processes. Any implementation that satisfies the
+contract passes, regardless of how it is structured internally — the
+verifier does not import your service layer and does not read your tests
+(except to record the sha256 of `bookings/tests/test_baseline.py`).

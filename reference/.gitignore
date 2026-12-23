@@ -1,9 +1,0 @@
-.venv/
-.venv*/
-__pycache__/
-*.pyc
-.pgdata/
-.scratch/
-.env
-.pytest_cache/
-staticfiles/

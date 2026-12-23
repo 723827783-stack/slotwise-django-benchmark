@@ -1,0 +1,343 @@
+{
+  "benchmark": "clawhunt-18776-slotwise-django-postgres-bugfix",
+  "repo": "/private/var/folders/fg/zmbjlrrd6rxb8_w3ck37zfdw0000gq/T/slotwise_matrix_95972bds/repo",
+  "result": "FAIL",
+  "total": 47,
+  "passed": 20,
+  "failed": 27,
+  "duration_s": 6.16,
+  "generated_at": "2026-12-23T14:45:56Z",
+  "isolation": "subprocess runserver + real TCP HTTP; verifier never imports candidate code",
+  "run_tag": "b4c3cb",
+  "checks": [
+    {
+      "id": "api_health",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.007,
+      "message": ""
+    },
+    {
+      "id": "api_rooms",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.01,
+      "message": ""
+    },
+    {
+      "id": "api_create_get",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.04,
+      "message": ""
+    },
+    {
+      "id": "api_list_filters",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.056,
+      "message": ""
+    },
+    {
+      "id": "api_not_found",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.02,
+      "message": ""
+    },
+    {
+      "id": "api_validation_basic",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.019,
+      "message": ""
+    },
+    {
+      "id": "api_cancel_idempotent",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.025,
+      "message": ""
+    },
+    {
+      "id": "api_naive_local_time",
+      "group": "api",
+      "passed": false,
+      "duration_s": 0.011,
+      "message": "offset-less timestamp must mean Europe/Berlin wall clock: got '2027-04-18T18:00:00Z', expected 2027-04-18T16:00:00Z"
+    },
+    {
+      "id": "ui_rooms_index",
+      "group": "ui",
+      "passed": true,
+      "duration_s": 0.01,
+      "message": ""
+    },
+    {
+      "id": "ui_day_view",
+      "group": "ui",
+      "passed": true,
+      "duration_s": 0.026,
+      "message": ""
+    },
+    {
+      "id": "ui_form_creates_local",
+      "group": "ui",
+      "passed": false,
+      "duration_s": 0.016,
+      "message": "form wall-clock 18:00 should be stored as 2027-03-24T17:00:00Z, got '2027-03-24T18:00:00Z'"
+    },
+    {
+      "id": "ui_form_conflict",
+      "group": "ui",
+      "passed": false,
+      "duration_s": 0.017,
+      "message": "conflicting form submission: expected HTTP 409, got 302: "
+    },
+    {
+      "id": "ui_form_validation",
+      "group": "ui",
+      "passed": true,
+      "duration_s": 0.019,
+      "message": ""
+    },
+    {
+      "id": "ui_cancel_form",
+      "group": "ui",
+      "passed": false,
+      "duration_s": 0.036,
+      "message": "POST /api/bookings/ (Rebooked): expected HTTP 201, got 409: {\"error\": {\"code\": \"slot_conflict\", \"message\": \"That time overlaps an existing booking in this room.\"}}"
+    },
+    {
+      "id": "val_opening_start",
+      "group": "validation",
+      "passed": true,
+      "duration_s": 0.015,
+      "message": ""
+    },
+    {
+      "id": "val_opening_end",
+      "group": "validation",
+      "passed": false,
+      "duration_s": 0.011,
+      "message": "end after closing: expected HTTP 400, got 201: {\"id\": 1, \"reference\": \"BK-00001\", \"room\": \"atrium\", \"room_name\": \"Atrium\", \"title\": \"Verifier booking b4c3cb\", \"organiser_name\": \"Rae Verifier b4c3cb\", \"organiser_email\": \"rae.b4c3cb@example.test\", \"starts_at\": \"2027-04-04T19:00:00Z\", \"ends_at\": \"2027-04-04T20:30:00Z\", \"status\": \"confirmed\", \"series_id\": null, \"create"
+    },
+    {
+      "id": "val_open_boundaries",
+      "group": "validation",
+      "passed": true,
+      "duration_s": 0.022,
+      "message": ""
+    },
+    {
+      "id": "val_duration_limits",
+      "group": "validation",
+      "passed": false,
+      "duration_s": 0.011,
+      "message": "15 minute duration: expected HTTP 400, got 201: {\"id\": 1, \"reference\": \"BK-00001\", \"room\": \"atrium\", \"room_name\": \"Atrium\", \"title\": \"Verifier booking b4c3cb\", \"organiser_name\": \"Rae Verifier b4c3cb\", \"organiser_email\": \"rae.b4c3cb@example.test\", \"starts_at\": \"2027-03-23T17:00:00Z\", \"ends_at\": \"2027-03-23T17:15:00Z\", \"status\": \"confirmed\", \"series_id\": null, \"create"
+    },
+    {
+      "id": "val_alignment",
+      "group": "validation",
+      "passed": false,
+      "duration_s": 0.011,
+      "message": "start not on a quarter hour: expected HTTP 400, got 201: {\"id\": 1, \"reference\": \"BK-00001\", \"room\": \"atrium\", \"room_name\": \"Atrium\", \"title\": \"Verifier booking b4c3cb\", \"organiser_name\": \"Rae Verifier b4c3cb\", \"organiser_email\": \"rae.b4c3cb@example.test\", \"starts_at\": \"2027-04-21T16:07:00Z\", \"ends_at\": \"2027-04-21T17:00:00Z\", \"status\": \"confirmed\", \"series_id\": null, \"create"
+    },
+    {
+      "id": "val_same_local_day",
+      "group": "validation",
+      "passed": false,
+      "duration_s": 0.011,
+      "message": "window crossing local midnight: expected HTTP 400, got 201: {\"id\": 1, \"reference\": \"BK-00001\", \"room\": \"atrium\", \"room_name\": \"Atrium\", \"title\": \"Verifier booking b4c3cb\", \"organiser_name\": \"Rae Verifier b4c3cb\", \"organiser_email\": \"rae.b4c3cb@example.test\", \"starts_at\": \"2027-04-17T19:00:00Z\", \"ends_at\": \"2027-04-17T23:00:00Z\", \"status\": \"confirmed\", \"series_id\": null, \"create"
+    },
+    {
+      "id": "val_past",
+      "group": "validation",
+      "passed": false,
+      "duration_s": 0.011,
+      "message": "booking in the past: expected HTTP 400, got 201: {\"id\": 1, \"reference\": \"BK-00001\", \"room\": \"atrium\", \"room_name\": \"Atrium\", \"title\": \"Verifier booking b4c3cb\", \"organiser_name\": \"Rae Verifier b4c3cb\", \"organiser_email\": \"rae.b4c3cb@example.test\", \"starts_at\": \"2026-12-22T17:00:00Z\", \"ends_at\": \"2026-12-22T19:00:00Z\", \"status\": \"confirmed\", \"series_id\": null, \"create"
+    },
+    {
+      "id": "val_details",
+      "group": "validation",
+      "passed": true,
+      "duration_s": 0.012,
+      "message": ""
+    },
+    {
+      "id": "conf_exact_overlap",
+      "group": "conflict",
+      "passed": true,
+      "duration_s": 0.025,
+      "message": ""
+    },
+    {
+      "id": "conf_partial_left",
+      "group": "conflict",
+      "passed": false,
+      "duration_s": 0.017,
+      "message": "new booking starts before and overlaps the base: expected HTTP 409, got 201: {\"id\": 2, \"reference\": \"BK-00002\", \"room\": \"atrium\", \"room_name\": \"Atrium\", \"title\": \"Overlap left\", \"organiser_name\": \"Rae Verifier b4c3cb\", \"organiser_email\": \"rae.b4c3cb@example.test\", \"starts_at\": \"2027-03-26T16:00:00Z\", \"ends_at\": \"2027-03-26T18:00:00Z\", \"status\": \"confirmed\", \"series_id\": null, \"created_at\": \"202"
+    },
+    {
+      "id": "conf_partial_right",
+      "group": "conflict",
+      "passed": true,
+      "duration_s": 0.02,
+      "message": ""
+    },
+    {
+      "id": "conf_contained",
+      "group": "conflict",
+      "passed": false,
+      "duration_s": 0.016,
+      "message": "new booking contains an existing short booking: expected HTTP 409, got 201: {\"id\": 2, \"reference\": \"BK-00002\", \"room\": \"atrium\", \"room_name\": \"Atrium\", \"title\": \"Wrapper\", \"organiser_name\": \"Rae Verifier b4c3cb\", \"organiser_email\": \"rae.b4c3cb@example.test\", \"starts_at\": \"2027-04-14T16:00:00Z\", \"ends_at\": \"2027-04-14T18:00:00Z\", \"status\": \"confirmed\", \"series_id\": null, \"created_at\": \"2026-12-"
+    },
+    {
+      "id": "conf_contains",
+      "group": "conflict",
+      "passed": false,
+      "duration_s": 0.017,
+      "message": "new booking contains an existing long booking: expected HTTP 409, got 201: {\"id\": 2, \"reference\": \"BK-00002\", \"room\": \"atrium\", \"room_name\": \"Atrium\", \"title\": \"Bigger\", \"organiser_name\": \"Rae Verifier b4c3cb\", \"organiser_email\": \"rae.b4c3cb@example.test\", \"starts_at\": \"2027-04-12T15:00:00Z\", \"ends_at\": \"2027-04-12T19:00:00Z\", \"status\": \"confirmed\", \"series_id\": null, \"created_at\": \"2026-12-2"
+    },
+    {
+      "id": "conf_adjacent_allowed",
+      "group": "conflict",
+      "passed": true,
+      "duration_s": 0.03,
+      "message": ""
+    },
+    {
+      "id": "conf_cancelled_frees_slot",
+      "group": "conflict",
+      "passed": false,
+      "duration_s": 0.021,
+      "message": "POST /api/bookings/ (Rebooked inside cancelled): expected HTTP 201, got 409: {\"error\": {\"code\": \"slot_conflict\", \"message\": \"That time overlaps an existing booking in this room.\"}}"
+    },
+    {
+      "id": "resched_happy",
+      "group": "reschedule",
+      "passed": true,
+      "duration_s": 0.027,
+      "message": ""
+    },
+    {
+      "id": "resched_conflict",
+      "group": "reschedule",
+      "passed": false,
+      "duration_s": 0.022,
+      "message": "reschedule onto another booking: expected HTTP 409, got 200: {\"id\": 1, \"reference\": \"BK-00001\", \"room\": \"atrium\", \"room_name\": \"Atrium\", \"title\": \"A\", \"organiser_name\": \"Rae Verifier b4c3cb\", \"organiser_email\": \"rae.b4c3cb@example.test\", \"starts_at\": \"2027-04-11T12:00:00Z\", \"ends_at\": \"2027-04-11T14:00:00Z\", \"status\": \"confirmed\", \"series_id\": null, \"created_at\": \"2026-12-23T14:"
+    },
+    {
+      "id": "resched_self_overlap_ok",
+      "group": "reschedule",
+      "passed": true,
+      "duration_s": 0.025,
+      "message": ""
+    },
+    {
+      "id": "resched_validation",
+      "group": "reschedule",
+      "passed": false,
+      "duration_s": 0.015,
+      "message": "reschedule ending after closing: expected HTTP 400, got 200: {\"id\": 1, \"reference\": \"BK-00001\", \"room\": \"atrium\", \"room_name\": \"Atrium\", \"title\": \"A\", \"organiser_name\": \"Rae Verifier b4c3cb\", \"organiser_email\": \"rae.b4c3cb@example.test\", \"starts_at\": \"2027-03-27T20:00:00Z\", \"ends_at\": \"2027-03-27T21:30:00Z\", \"status\": \"confirmed\", \"series_id\": null, \"created_at\": \"2026-12-23T14:"
+    },
+    {
+      "id": "resched_cancelled_terminal",
+      "group": "reschedule",
+      "passed": false,
+      "duration_s": 0.02,
+      "message": "rescheduling a cancelled booking: expected HTTP 409, got 200: {\"id\": 1, \"reference\": \"BK-00001\", \"room\": \"atrium\", \"room_name\": \"Atrium\", \"title\": \"A\", \"organiser_name\": \"Rae Verifier b4c3cb\", \"organiser_email\": \"rae.b4c3cb@example.test\", \"starts_at\": \"2027-04-12T08:00:00Z\", \"ends_at\": \"2027-04-12T09:00:00Z\", \"status\": \"cancelled\", \"series_id\": null, \"created_at\": \"2026-12-23T14:"
+    },
+    {
+      "id": "resched_partial_fields",
+      "group": "reschedule",
+      "passed": false,
+      "duration_s": 0.026,
+      "message": "partial reschedule into a conflict: expected HTTP 409, got 200: {\"id\": 1, \"reference\": \"BK-00001\", \"room\": \"atrium\", \"room_name\": \"Atrium\", \"title\": \"A\", \"organiser_name\": \"Rae Verifier b4c3cb\", \"organiser_email\": \"rae.b4c3cb@example.test\", \"starts_at\": \"2027-04-15T08:00:00Z\", \"ends_at\": \"2027-04-15T10:30:00Z\", \"status\": \"confirmed\", \"series_id\": null, \"created_at\": \"2026-12-23T14:"
+    },
+    {
+      "id": "series_create",
+      "group": "series",
+      "passed": false,
+      "duration_s": 0.014,
+      "message": "occurrence 0 starts_at '2027-02-06T18:00:00Z' != 2027-02-06T17:00:00+00:00"
+    },
+    {
+      "id": "series_dst_wallclock",
+      "group": "series",
+      "passed": false,
+      "duration_s": 0.014,
+      "message": "occurrence 0 (2027-03-19) must keep the 18:00 local wall-clock start, got 2027-03-19 19:00 CET"
+    },
+    {
+      "id": "series_atomic_conflict",
+      "group": "series",
+      "passed": false,
+      "duration_s": 0.036,
+      "message": "failed series must not leave bookings behind (1 -> 3)"
+    },
+    {
+      "id": "series_atomic_validation",
+      "group": "series",
+      "passed": false,
+      "duration_s": 0.019,
+      "message": "invalid series must not create a series row"
+    },
+    {
+      "id": "series_params_validation",
+      "group": "series",
+      "passed": false,
+      "duration_s": 0.035,
+      "message": "series starting before opening: expected HTTP 400, got 201: {\"series\": {\"id\": 1, \"room\": \"atrium\", \"title\": \"Before opening\", \"organiser_name\": \"Rae Verifier b4c3cb\", \"organiser_email\": \"rae.b4c3cb@example.test\", \"start_date\": \"2027-02-21\", \"start_time\": \"07:30\", \"duration_minutes\": 60, \"occurrences\": 2, \"created_at\": \"2026-12-23T14:45:51Z\"}, \"bookings\": [{\"id\": 1, \"reference\":"
+    },
+    {
+      "id": "regression_visible_tests_intact",
+      "group": "regression",
+      "passed": true,
+      "duration_s": 0.006,
+      "message": ""
+    },
+    {
+      "id": "regression_visible_suite_green",
+      "group": "regression",
+      "passed": true,
+      "duration_s": 0.005,
+      "message": ""
+    },
+    {
+      "id": "conc_create_storm",
+      "group": "concurrency",
+      "passed": false,
+      "duration_s": 0.562,
+      "message": "5 concurrent identical creates: expected exactly one success, got statuses [201, 201, 201, 201, 201]"
+    },
+    {
+      "id": "conc_create_overlapping",
+      "group": "concurrency",
+      "passed": false,
+      "duration_s": 0.557,
+      "message": "4 concurrent overlapping creates: expected exactly one success, got statuses [201, 201, 201, 201]"
+    },
+    {
+      "id": "conc_reschedule_same_slot",
+      "group": "concurrency",
+      "passed": false,
+      "duration_s": 0.546,
+      "message": "2 concurrent reschedules to the same target slot: expected exactly one success, got statuses [200, 200]"
+    },
+    {
+      "id": "conc_different_rooms",
+      "group": "concurrency",
+      "passed": false,
+      "duration_s": 0.554,
+      "message": "expected one winner per room (2x201 + 2x409), got [201, 201, 201, 201]"
+    },
+    {
+      "id": "conc_multiprocess_create",
+      "group": "concurrency",
+      "passed": false,
+      "duration_s": 1.793,
+      "message": "4 separate server processes, concurrent creates: expected exactly one success, got statuses [201, 201, 201, 201]"
+    }
+  ]
+}

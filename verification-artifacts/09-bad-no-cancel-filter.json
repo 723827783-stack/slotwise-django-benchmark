@@ -1,0 +1,343 @@
+{
+  "benchmark": "clawhunt-18776-slotwise-django-postgres-bugfix",
+  "repo": "/private/var/folders/fg/zmbjlrrd6rxb8_w3ck37zfdw0000gq/T/slotwise_matrix_17u2nsnf/repo",
+  "result": "FAIL",
+  "total": 47,
+  "passed": 45,
+  "failed": 2,
+  "duration_s": 6.44,
+  "generated_at": "2026-12-23T14:45:36Z",
+  "isolation": "subprocess runserver + real TCP HTTP; verifier never imports candidate code",
+  "run_tag": "c93ae9",
+  "checks": [
+    {
+      "id": "api_health",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.008,
+      "message": ""
+    },
+    {
+      "id": "api_rooms",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.01,
+      "message": ""
+    },
+    {
+      "id": "api_create_get",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.042,
+      "message": ""
+    },
+    {
+      "id": "api_list_filters",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.055,
+      "message": ""
+    },
+    {
+      "id": "api_not_found",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.02,
+      "message": ""
+    },
+    {
+      "id": "api_validation_basic",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.017,
+      "message": ""
+    },
+    {
+      "id": "api_cancel_idempotent",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.027,
+      "message": ""
+    },
+    {
+      "id": "api_naive_local_time",
+      "group": "api",
+      "passed": true,
+      "duration_s": 0.012,
+      "message": ""
+    },
+    {
+      "id": "ui_rooms_index",
+      "group": "ui",
+      "passed": true,
+      "duration_s": 0.011,
+      "message": ""
+    },
+    {
+      "id": "ui_day_view",
+      "group": "ui",
+      "passed": true,
+      "duration_s": 0.027,
+      "message": ""
+    },
+    {
+      "id": "ui_form_creates_local",
+      "group": "ui",
+      "passed": true,
+      "duration_s": 0.022,
+      "message": ""
+    },
+    {
+      "id": "ui_form_conflict",
+      "group": "ui",
+      "passed": true,
+      "duration_s": 0.022,
+      "message": ""
+    },
+    {
+      "id": "ui_form_validation",
+      "group": "ui",
+      "passed": true,
+      "duration_s": 0.018,
+      "message": ""
+    },
+    {
+      "id": "ui_cancel_form",
+      "group": "ui",
+      "passed": false,
+      "duration_s": 0.035,
+      "message": "POST /api/bookings/ (Rebooked): expected HTTP 201, got 409: {\"error\": {\"code\": \"slot_conflict\", \"message\": \"That time overlaps an existing booking in this room.\"}}"
+    },
+    {
+      "id": "val_opening_start",
+      "group": "validation",
+      "passed": true,
+      "duration_s": 0.011,
+      "message": ""
+    },
+    {
+      "id": "val_opening_end",
+      "group": "validation",
+      "passed": true,
+      "duration_s": 0.011,
+      "message": ""
+    },
+    {
+      "id": "val_open_boundaries",
+      "group": "validation",
+      "passed": true,
+      "duration_s": 0.022,
+      "message": ""
+    },
+    {
+      "id": "val_duration_limits",
+      "group": "validation",
+      "passed": true,
+      "duration_s": 0.017,
+      "message": ""
+    },
+    {
+      "id": "val_alignment",
+      "group": "validation",
+      "passed": true,
+      "duration_s": 0.018,
+      "message": ""
+    },
+    {
+      "id": "val_same_local_day",
+      "group": "validation",
+      "passed": true,
+      "duration_s": 0.011,
+      "message": ""
+    },
+    {
+      "id": "val_past",
+      "group": "validation",
+      "passed": true,
+      "duration_s": 0.01,
+      "message": ""
+    },
+    {
+      "id": "val_details",
+      "group": "validation",
+      "passed": true,
+      "duration_s": 0.011,
+      "message": ""
+    },
+    {
+      "id": "conf_exact_overlap",
+      "group": "conflict",
+      "passed": true,
+      "duration_s": 0.026,
+      "message": ""
+    },
+    {
+      "id": "conf_partial_left",
+      "group": "conflict",
+      "passed": true,
+      "duration_s": 0.021,
+      "message": ""
+    },
+    {
+      "id": "conf_partial_right",
+      "group": "conflict",
+      "passed": true,
+      "duration_s": 0.021,
+      "message": ""
+    },
+    {
+      "id": "conf_contained",
+      "group": "conflict",
+      "passed": true,
+      "duration_s": 0.021,
+      "message": ""
+    },
+    {
+      "id": "conf_contains",
+      "group": "conflict",
+      "passed": true,
+      "duration_s": 0.027,
+      "message": ""
+    },
+    {
+      "id": "conf_adjacent_allowed",
+      "group": "conflict",
+      "passed": true,
+      "duration_s": 0.032,
+      "message": ""
+    },
+    {
+      "id": "conf_cancelled_frees_slot",
+      "group": "conflict",
+      "passed": false,
+      "duration_s": 0.021,
+      "message": "POST /api/bookings/ (Rebooked inside cancelled): expected HTTP 201, got 409: {\"error\": {\"code\": \"slot_conflict\", \"message\": \"That time overlaps an existing booking in this room.\"}}"
+    },
+    {
+      "id": "resched_happy",
+      "group": "reschedule",
+      "passed": true,
+      "duration_s": 0.027,
+      "message": ""
+    },
+    {
+      "id": "resched_conflict",
+      "group": "reschedule",
+      "passed": true,
+      "duration_s": 0.033,
+      "message": ""
+    },
+    {
+      "id": "resched_self_overlap_ok",
+      "group": "reschedule",
+      "passed": true,
+      "duration_s": 0.028,
+      "message": ""
+    },
+    {
+      "id": "resched_validation",
+      "group": "reschedule",
+      "passed": true,
+      "duration_s": 0.03,
+      "message": ""
+    },
+    {
+      "id": "resched_cancelled_terminal",
+      "group": "reschedule",
+      "passed": true,
+      "duration_s": 0.026,
+      "message": ""
+    },
+    {
+      "id": "resched_partial_fields",
+      "group": "reschedule",
+      "passed": true,
+      "duration_s": 0.034,
+      "message": ""
+    },
+    {
+      "id": "series_create",
+      "group": "series",
+      "passed": true,
+      "duration_s": 0.023,
+      "message": ""
+    },
+    {
+      "id": "series_dst_wallclock",
+      "group": "series",
+      "passed": true,
+      "duration_s": 0.013,
+      "message": ""
+    },
+    {
+      "id": "series_atomic_conflict",
+      "group": "series",
+      "passed": true,
+      "duration_s": 0.036,
+      "message": ""
+    },
+    {
+      "id": "series_atomic_validation",
+      "group": "series",
+      "passed": true,
+      "duration_s": 0.019,
+      "message": ""
+    },
+    {
+      "id": "series_params_validation",
+      "group": "series",
+      "passed": true,
+      "duration_s": 0.038,
+      "message": ""
+    },
+    {
+      "id": "regression_visible_tests_intact",
+      "group": "regression",
+      "passed": true,
+      "duration_s": 0.005,
+      "message": ""
+    },
+    {
+      "id": "regression_visible_suite_green",
+      "group": "regression",
+      "passed": true,
+      "duration_s": 0.005,
+      "message": ""
+    },
+    {
+      "id": "conc_create_storm",
+      "group": "concurrency",
+      "passed": true,
+      "duration_s": 0.572,
+      "message": ""
+    },
+    {
+      "id": "conc_create_overlapping",
+      "group": "concurrency",
+      "passed": true,
+      "duration_s": 0.562,
+      "message": ""
+    },
+    {
+      "id": "conc_reschedule_same_slot",
+      "group": "concurrency",
+      "passed": true,
+      "duration_s": 0.557,
+      "message": ""
+    },
+    {
+      "id": "conc_different_rooms",
+      "group": "concurrency",
+      "passed": true,
+      "duration_s": 0.565,
+      "message": ""
+    },
+    {
+      "id": "conc_multiprocess_create",
+      "group": "concurrency",
+      "passed": true,
+      "duration_s": 1.914,
+      "message": ""
+    }
+  ]
+}

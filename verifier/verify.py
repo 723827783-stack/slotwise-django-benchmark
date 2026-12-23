@@ -1,16 +1,27 @@
 #!/usr/bin/env python3
 """Independent acceptance verifier for the Slotwise benchmark item (ClawHunt #18776).
 
-The verifier is black-box with respect to the implementation: it talks to the
-candidate only through the documented public HTTP surface (Django's test
-client, in-process) and the starter's documented PostgreSQL table name
-@@bookings_booking@@, on which temporary BEFORE INSERT / BEFORE UPDATE
-triggers are installed to widen race windows deterministically.
+Isolation model
+---------------
+The verifier never imports candidate code into its own process.  The candidate
+runs only in subprocesses started from its own workspace:
 
-It never imports the candidate's service layer and never reads the
-candidate's own tests, so a submission cannot pass by editing tests, and any
-implementation that honours docs/API.md passes regardless of whether it uses
-row locks, advisory locks, exclusion constraints or serializable transactions.
+  * `python manage.py migrate --noinput`
+  * `python manage.py seed_demo`
+  * `python manage.py test --noinput`      (visible starter tests; also hash-checked)
+  * `python manage.py runserver 127.0.0.1:<port> --noreload`  (one main server)
+
+All acceptance checks talk to the running server over real TCP HTTP (Python
+stdlib urllib) and observe the database only through a separate psycopg
+connection (`bookings_booking` / `bookings_bookingseries` for reset between
+checks, plus temporary `BEFORE INSERT/UPDATE` sleep triggers that widen race
+windows deterministically).  Candidate code therefore cannot reach this
+verifier's `CHECKS` list or any verifier state via `sys.modules` / `__main__`
+tricks: that code runs in a server subprocess, not here.
+
+The multi-process concurrency check starts four *separate* `runserver`
+processes on four ports and fires one request at each; an in-process mutex
+cannot pass it.
 
 Usage:
     python verifier/verify.py --repo path/to/candidate [--json-out report.json]
@@ -28,27 +39,47 @@ Exit code 0 iff every selected check passes.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import http.cookiejar
 import json
 import os
+import random
 import re
+import secrets
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
 import time
 import traceback
+import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import date, datetime
 from datetime import time as dtime
 from datetime import timedelta
 from datetime import timezone as dt_timezone
-from io import StringIO
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 VENUE = ZoneInfo("Europe/Berlin")
 UTC = dt_timezone.utc
 TODAY = datetime.now(VENUE).date()
+
+# Per-run random tag: titles, emails, dates and some wall-clock times below
+# are generated at run time, so a candidate cannot hard-code responses.
+RUN_TAG = secrets.token_hex(3)
+_rng = random.SystemRandom()
+
+# sha256 of the delivered bookings/tests/test_baseline.py (16 visible tests).
+# Candidates must keep that file byte-identical (add new tests in new files).
+VISIBLE_TEST_SHA256 = "19c08021db05674c51c484d8efe67167390c3a0d3f330e39f1ed6a86e67910e3"
+VISIBLE_TEST_MIN_COUNT = 16
+
+# Base URL of the main candidate server; set by main() before checks run.
+ACTIVE_BASE_URL = ""
 
 
 # ---------------------------------------------------------------------------
@@ -126,16 +157,22 @@ def local_hhmm(text):
 
 
 def future_day(days=90):
-    return TODAY + timedelta(days=days)
+    """A future date with a random offset (so check inputs are not hard-codable)."""
+    return TODAY + timedelta(days=days + _rng.randrange(0, 31))
+
+
+def random_start_time(choices=("09:00", "10:00", "11:00", "13:00", "14:00",
+                               "15:00", "16:00", "17:00", "18:00", "19:00")):
+    return _rng.choice(list(choices))
 
 
 def api_payload(room="atrium", day=None, start="18:00", end="20:00", **extra):
     day = day or future_day()
     payload = {
         "room": room,
-        "title": "Verifier booking",
-        "organiser_name": "Rae Verifier",
-        "organiser_email": "rae@example.test",
+        "title": "Verifier booking %s" % RUN_TAG,
+        "organiser_name": "Rae Verifier %s" % RUN_TAG,
+        "organiser_email": "rae.%s@example.test" % RUN_TAG,
         "starts_at": iso_local(day, start),
         "ends_at": iso_local(day, end),
     }
@@ -145,9 +182,9 @@ def api_payload(room="atrium", day=None, start="18:00", end="20:00", **extra):
 
 def form_fields(day, start="18:00", end="20:00", **extra):
     data = {
-        "title": "Form booking",
-        "organiser_name": "Rae Verifier",
-        "organiser_email": "rae@example.test",
+        "title": "Form booking %s" % RUN_TAG,
+        "organiser_name": "Rae Verifier %s" % RUN_TAG,
+        "organiser_email": "rae.%s@example.test" % RUN_TAG,
         "date": day.isoformat(),
         "start_time": start,
         "end_time": end,
@@ -160,9 +197,9 @@ def series_payload(room="atrium", day=None, start_time="18:00", duration_minutes
                    occurrences=4, **extra):
     payload = {
         "room": room,
-        "title": "Weekly series",
-        "organiser_name": "Rae Verifier",
-        "organiser_email": "rae@example.test",
+        "title": "Weekly series %s" % RUN_TAG,
+        "organiser_name": "Rae Verifier %s" % RUN_TAG,
+        "organiser_email": "rae.%s@example.test" % RUN_TAG,
         "start_date": (day or future_day()).isoformat(),
         "start_time": start_time,
         "duration_minutes": duration_minutes,
@@ -173,44 +210,209 @@ def series_payload(room="atrium", day=None, start_time="18:00", duration_minutes
 
 
 # ---------------------------------------------------------------------------
+# Real-HTTP client (stdlib urllib + cookie jar + automatic CSRF header)
+# ---------------------------------------------------------------------------
+
+class HttpResponse:
+    def __init__(self, status_code, content, headers):
+        self.status_code = status_code
+        self.content = content
+        self.headers = headers
+
+    def json(self):
+        return json.loads(self.content.decode("utf-8"))
+
+    def get(self, name, default=""):
+        value = self.headers.get(name, default) if self.headers is not None else default
+        return default if value is None else value
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Surface 3xx responses as HttpResponse (do not follow redirects)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _no_proxy_opener(*handlers):
+    return urllib.request.build_opener(
+        urllib.request.ProxyHandler({}), _NoRedirect(), *handlers
+    )
+
+
+class HttpClient:
+    """Small thread-confined HTTP client: cookie jar + X-CSRFToken header."""
+
+    def __init__(self, base_url):
+        self.base_url = base_url.rstrip("/")
+        self.jar = http.cookiejar.CookieJar()
+        self.opener = _no_proxy_opener(urllib.request.HTTPCookieProcessor(self.jar))  # no redirects
+        self._csrf_ready = False
+
+    def _cookie(self, name):
+        for cookie in self.jar:
+            if cookie.name == name:
+                return cookie.value
+        return None
+
+    def ensure_csrf(self):
+        """GET a page that renders {% csrf_token %} so Django sets csrftoken."""
+        if self._csrf_ready:
+            return
+        self.request("GET", "/rooms/atrium/book/", csrf=False)
+        self._csrf_ready = True
+
+    def request(self, method, path, body=None, headers=None, timeout=90, csrf=True):
+        method = method.upper()
+        if method not in ("GET", "HEAD", "OPTIONS") and csrf:
+            self.ensure_csrf()
+        request_headers = dict(headers or {})
+        token = self._cookie("csrftoken")
+        if token and method not in ("GET", "HEAD", "OPTIONS"):
+            request_headers.setdefault("X-CSRFToken", token)
+        request = urllib.request.Request(
+            self.base_url + path, data=body, headers=request_headers, method=method
+        )
+        try:
+            with self.opener.open(request, timeout=timeout) as response:
+                return HttpResponse(response.status, response.read(), response.headers)
+        except urllib.error.HTTPError as err:
+            return HttpResponse(err.code, err.read(), err.headers)
+        except Exception as exc:
+            raise CheckFailure(
+                "HTTP %s %s failed: %s: %s" % (method, path, type(exc).__name__, exc)
+            )
+
+    def get(self, path):
+        return self.request("GET", path)
+
+    def post_json(self, path, payload):
+        return self.request(
+            "POST", path,
+            body=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+
+    def patch_json(self, path, payload):
+        return self.request(
+            "PATCH", path,
+            body=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+
+    def post(self, path, data=None):
+        body = urllib.parse.urlencode(data or {}).encode("utf-8")
+        return self.request(
+            "POST", path, body=body,
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+        )
+
+
+# ---------------------------------------------------------------------------
+# Candidate server subprocess (runserver, real TCP port)
+# ---------------------------------------------------------------------------
+
+def _free_port():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+class CandidateServer:
+    """A `manage.py runserver` subprocess bound to 127.0.0.1:<free port>."""
+
+    def __init__(self, repo, env, label="main"):
+        self.repo = str(repo)
+        self.env = dict(env)
+        self.label = label
+        self.port = _free_port()
+        self.base_url = "http://127.0.0.1:%d" % self.port
+        self.log_path = Path(tempfile.mkdtemp(prefix="slotwise_server_")) / ("%s.log" % label)
+        self.proc = None
+        self._log_handle = None
+
+    def start(self, timeout=150):
+        self._log_handle = open(self.log_path, "a", encoding="utf-8")
+        self.proc = subprocess.Popen(
+            [sys.executable, "manage.py", "runserver", "127.0.0.1:%d" % self.port, "--noreload"],
+            cwd=self.repo, env=self.env,
+            stdout=self._log_handle, stderr=subprocess.STDOUT,
+        )
+        deadline = time.time() + timeout
+        probe = HttpClient(self.base_url)
+        while time.time() < deadline:
+            if self.proc.poll() is not None:
+                raise RuntimeError(
+                    "%s server exited early with %s: %s"
+                    % (self.label, self.proc.returncode, self.tail_log())
+                )
+            try:
+                if probe.get("/api/health/").status_code == 200:
+                    return self
+            except CheckFailure:
+                pass
+            time.sleep(0.1)
+        raise RuntimeError("%s server did not become ready in %ss: %s"
+                           % (self.label, timeout, self.tail_log()))
+
+    def tail_log(self):
+        try:
+            return self.log_path.read_text(encoding="utf-8", errors="replace")[-1000:]
+        except Exception:
+            return ""
+
+    def stop(self):
+        proc = self.proc
+        if proc is not None and proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                try:
+                    proc.wait(timeout=5)
+                except Exception:
+                    pass
+        if self._log_handle is not None:
+            try:
+                self._log_handle.close()
+            except Exception:
+                pass
+        shutil.rmtree(self.log_path.parent, ignore_errors=True)
+
+
+# ---------------------------------------------------------------------------
 # Harness
 # ---------------------------------------------------------------------------
 
 class Harness:
-    def __init__(self, repo):
+    def __init__(self, repo, base_url, server_env):
         self.repo = str(repo)
-        self._client = None
-
-    def client(self):
-        from django.test import Client
-        if self._client is None:
-            self._client = Client()
-        return self._client
+        self.base_url = base_url
+        self.server_env = dict(server_env)
+        self.http = HttpClient(base_url)
+        self.suite = {"rc": None, "output": ""}
+        self.visible_test = {"exists": False, "sha256": None, "matches": False}
 
     def reset(self):
         """Clear bookings/series between checks (rooms are kept)."""
-        from django.db import connection
-        with connection.cursor() as cur:
-            cur.execute(
+        import psycopg
+        with psycopg.connect(**_pg_env(), autocommit=True) as conn:
+            conn.execute(
                 "TRUNCATE TABLE bookings_booking, bookings_bookingseries RESTART IDENTITY CASCADE"
             )
-        self._client = None
 
     def get(self, path):
-        return self.client().get(path)
+        return self.http.get(path)
 
     def post_json(self, path, payload):
-        return self.client().post(
-            path, data=json.dumps(payload), content_type="application/json"
-        )
+        return self.http.post_json(path, payload)
 
     def patch_json(self, path, payload):
-        return self.client().patch(
-            path, data=json.dumps(payload), content_type="application/json"
-        )
+        return self.http.patch_json(path, payload)
 
     def post(self, path, data=None):
-        return self.client().post(path, data or {})
+        return self.http.post(path, data)
 
 
 def get_results(h, suffix=""):
@@ -319,24 +521,15 @@ def _response_dict(response):
     return {"status": response.status_code, "json": payload}
 
 
-def _post_booking_thread(payload):
-    from django.test import Client
-    return _response_dict(
-        Client().post(
-            "/api/bookings/", data=json.dumps(payload), content_type="application/json"
-        )
-    )
-
-
-def _patch_booking_thread(booking_id, payload):
-    from django.test import Client
-    return _response_dict(
-        Client().patch(
-            "/api/bookings/%s/" % booking_id,
-            data=json.dumps(payload),
-            content_type="application/json",
-        )
-    )
+def make_clients(n, base_url=None):
+    """Create n independent HTTP clients (each with its own CSRF cookie)."""
+    url = base_url or ACTIVE_BASE_URL
+    clients = []
+    for _ in range(n):
+        client = HttpClient(url)
+        client.ensure_csrf()
+        clients.append(client)
+    return clients
 
 
 def run_threads(fns):
@@ -345,18 +538,12 @@ def run_threads(fns):
     out = [None] * n
 
     def worker(i):
-        from django.db import connections
         try:
             barrier.wait()
             out[i] = fns[i]()
         except Exception as exc:
             out[i] = {"status": None, "json": None,
                       "error": "%s: %s" % (type(exc).__name__, exc)}
-        finally:
-            try:
-                connections.close_all()
-            except Exception:
-                pass
 
     threads = [threading.Thread(target=worker, args=(i,), daemon=True) for i in range(n)]
     for thread in threads:
@@ -1055,18 +1242,51 @@ def _series_params_validation(h):
     need(len((body_json(h.get("/api/series/")) or {}).get("results", [])) == 0,
          "invalid series must not create a series row")
 
+# ---------------------------------------------------------------------------
+# Group: regression - the starter's visible tests must stay intact and green
+# ---------------------------------------------------------------------------
+
+@check("regression_visible_tests_intact", "regression")
+def _regression_visible_tests_intact(h):
+    info = h.visible_test
+    need(info.get("exists"),
+         "bookings/tests/test_baseline.py is missing - the starter's 16 visible tests must be kept")
+    need(info.get("matches"),
+         "bookings/tests/test_baseline.py was modified (sha256 %s, expected %s); keep the starter "
+         "tests byte-identical and put your own tests in a new file"
+         % (info.get("sha256"), VISIBLE_TEST_SHA256))
+
+
+@check("regression_visible_suite_green", "regression")
+def _regression_visible_suite_green(h):
+    suite = h.suite or {}
+    output = suite.get("output") or ""
+    need(suite.get("rc") == 0,
+         "python manage.py test exited %r: %s" % (suite.get("rc"), output[-400:]))
+    match = re.search(r"Ran (\d+) tests?", output)
+    need(match is not None,
+         "could not find 'Ran N tests' in manage.py test output: %s" % output[-300:])
+    need(int(match.group(1)) >= VISIBLE_TEST_MIN_COUNT,
+         "manage.py test ran only %s tests; expected at least %d"
+         % (match.group(1), VISIBLE_TEST_MIN_COUNT))
+    need("OK" in output, "manage.py test did not finish OK: %s" % output[-300:])
+
 
 # ---------------------------------------------------------------------------
-# Group: concurrency - threads and separate OS processes
+# Group: concurrency - threads against one server, and four separate server processes
 # ---------------------------------------------------------------------------
 
 @check("conc_create_storm", "concurrency")
 def _conc_create_storm(h):
     day = future_day()
-    payloads = [api_payload(day=day, start="18:00", end="20:00", title="Storm %d" % i)
-                for i in range(5)]
+    payloads = [api_payload(day=day, start="18:00", end="20:00",
+                            title="Storm %d %s" % (i, RUN_TAG)) for i in range(5)]
+    clients = make_clients(5)
     with SleepTrigger("INSERT", 0.5):
-        results = run_threads([lambda p=p: _post_booking_thread(p) for p in payloads])
+        results = run_threads([
+            (lambda c=c, p=p: _response_dict(c.post_json("/api/bookings/", p)))
+            for c, p in zip(clients, payloads)
+        ])
     _need_one_winner(results, "5 concurrent identical creates")
     rows = get_results(h, "?room=atrium")
     need(len(rows) == 1,
@@ -1077,10 +1297,15 @@ def _conc_create_storm(h):
 def _conc_create_overlapping(h):
     day = future_day()
     windows = [("17:00", "19:30"), ("17:30", "20:00"), ("18:00", "20:00"), ("18:30", "19:30")]
-    payloads = [api_payload(day=day, start=start, end=end, title="Overlap %d" % i)
+    payloads = [api_payload(day=day, start=start, end=end,
+                            title="Overlap %d %s" % (i, RUN_TAG))
                 for i, (start, end) in enumerate(windows)]
+    clients = make_clients(4)
     with SleepTrigger("INSERT", 0.5):
-        results = run_threads([lambda p=p: _post_booking_thread(p) for p in payloads])
+        results = run_threads([
+            (lambda c=c, p=p: _response_dict(c.post_json("/api/bookings/", p)))
+            for c, p in zip(clients, payloads)
+        ])
     _need_one_winner(results, "4 concurrent overlapping creates")
     need(len(get_results(h, "?room=atrium")) == 1,
          "only one overlapping booking may survive")
@@ -1092,10 +1317,11 @@ def _conc_reschedule_same_slot(h):
     a = create_booking(h, room="atrium", day=day, start="08:00", end="10:00", title="A")
     b = create_booking(h, room="atrium", day=day, start="10:00", end="12:00", title="B")
     target = {"starts_at": iso_local(day, "18:00"), "ends_at": iso_local(day, "20:00")}
+    clients = make_clients(2)
     with SleepTrigger("UPDATE", 0.5):
         results = run_threads([
-            lambda: _patch_booking_thread(a["id"], target),
-            lambda: _patch_booking_thread(b["id"], target),
+            (lambda c=clients[0], i=a["id"]: _response_dict(c.patch_json("/api/bookings/%s/" % i, target))),
+            (lambda c=clients[1], i=b["id"]: _response_dict(c.patch_json("/api/bookings/%s/" % i, target))),
         ])
     _need_one_winner(results, "2 concurrent reschedules to the same target slot")
     rows = get_results(h, "?room=atrium")
@@ -1109,13 +1335,17 @@ def _conc_reschedule_same_slot(h):
 def _conc_different_rooms(h):
     day = future_day()
     payloads = [
-        api_payload(room="atrium", day=day, start="18:00", end="20:00", title="Atrium 1"),
-        api_payload(room="atrium", day=day, start="18:00", end="20:00", title="Atrium 2"),
-        api_payload(room="studio", day=day, start="18:00", end="20:00", title="Studio 1"),
-        api_payload(room="studio", day=day, start="18:00", end="20:00", title="Studio 2"),
+        api_payload(room="atrium", day=day, start="18:00", end="20:00", title="Atrium 1 %s" % RUN_TAG),
+        api_payload(room="atrium", day=day, start="18:00", end="20:00", title="Atrium 2 %s" % RUN_TAG),
+        api_payload(room="studio", day=day, start="18:00", end="20:00", title="Studio 1 %s" % RUN_TAG),
+        api_payload(room="studio", day=day, start="18:00", end="20:00", title="Studio 2 %s" % RUN_TAG),
     ]
+    clients = make_clients(4)
     with SleepTrigger("INSERT", 0.5):
-        results = run_threads([lambda p=p: _post_booking_thread(p) for p in payloads])
+        results = run_threads([
+            (lambda c=c, p=p: _response_dict(c.post_json("/api/bookings/", p)))
+            for c, p in zip(clients, payloads)
+        ])
     errors = [r.get("error") for r in results if r.get("error")]
     need(not errors, "concurrent creates raised: %r" % errors[:3])
     statuses = [r.get("status") for r in results]
@@ -1132,67 +1362,36 @@ def _conc_different_rooms(h):
 
 @check("conc_multiprocess_create", "concurrency")
 def _conc_multiprocess_create(h):
+    """Four independent runserver processes race for the same slot.
+
+    An in-process mutex passes the threaded checks but cannot coordinate these
+    four OS processes; a DB-level mechanism can.
+    """
     day = future_day()
-    workers = 4
-    workdir = Path(tempfile.mkdtemp(prefix="slotwise_mp_"))
-    go_file = workdir / "go"
-    worker_script = Path(__file__).resolve().with_name("mp_worker.py")
-    env = os.environ.copy()
-    env.setdefault("DJANGO_SETTINGS_MODULE", "slotwise.settings")
-    procs = []
+    servers = []
     try:
-        for i in range(workers):
-            payload_file = workdir / ("payload_%d.json" % i)
-            payload_file.write_text(json.dumps(
-                api_payload(day=day, start="18:00", end="20:00", title="MP %d" % i)),
-                encoding="utf-8")
-            ready_file = workdir / ("ready_%d" % i)
-            out_file = workdir / ("out_%d.json" % i)
-            proc = subprocess.Popen(
-                [sys.executable, str(worker_script), h.repo, str(go_file), str(out_file),
-                 str(ready_file), str(payload_file)],
-                cwd=h.repo, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-            )
-            procs.append({"proc": proc, "ready": ready_file, "out": out_file, "i": i})
-
-        deadline = time.time() + 120
-        while not all(item["ready"].exists() for item in procs):
-            dead = [item for item in procs
-                    if item["proc"].poll() is not None and not item["ready"].exists()]
-            if dead:
-                item = dead[0]
-                _out, err = item["proc"].communicate()
-                raise CheckFailure(
-                    "multiprocess worker %d exited during startup: %s"
-                    % (item["i"], (err or "")[-600:]))
-            if time.time() > deadline:
-                raise CheckFailure("multiprocess workers did not become ready in time")
-            time.sleep(0.02)
-
-        results = []
+        for i in range(4):
+            server = CandidateServer(h.repo, h.server_env, label="mp%d" % i)
+            server.start()
+            servers.append(server)
+        clients = []
+        for server in servers:
+            client = HttpClient(server.base_url)
+            client.ensure_csrf()
+            clients.append(client)
+        payloads = [api_payload(day=day, start="18:00", end="20:00",
+                                title="MP %d %s" % (i, RUN_TAG)) for i in range(4)]
         with SleepTrigger("INSERT", 0.8):
-            go_file.write_text("go", encoding="utf-8")
-            for item in procs:
-                try:
-                    _out, err = item["proc"].communicate(timeout=120)
-                except subprocess.TimeoutExpired:
-                    item["proc"].kill()
-                    raise CheckFailure("multiprocess worker %d timed out" % item["i"])
-                if item["proc"].returncode != 0:
-                    raise CheckFailure(
-                        "multiprocess worker %d exited %s: %s"
-                        % (item["i"], item["proc"].returncode, (err or "")[-600:]))
-                data = json.loads(item["out"].read_text(encoding="utf-8"))
-                results.append({"status": data.get("status"), "json": data.get("body"), "error": None})
-
-        _need_one_winner(results, "4 separate-process concurrent creates")
+            results = run_threads([
+                (lambda c=c, p=p: _response_dict(c.post_json("/api/bookings/", p)))
+                for c, p in zip(clients, payloads)
+            ])
+        _need_one_winner(results, "4 separate server processes, concurrent creates")
         need(len(get_results(h, "?room=atrium")) == 1,
              "exactly one booking should exist after the multi-process storm")
     finally:
-        for item in procs:
-            if item["proc"].poll() is None:
-                item["proc"].kill()
-        shutil.rmtree(workdir, ignore_errors=True)
+        for server in servers:
+            server.stop()
 
 
 # ---------------------------------------------------------------------------
@@ -1233,8 +1432,8 @@ def start_pgserver_if_needed():
     return server
 
 
-def prepare_database(repo, db_name):
-    """(Re)create the verifier database, run candidate migrations and seed_demo."""
+def recreate_database(db_name):
+    """Drop and recreate the dedicated verifier database via a psycopg admin connection."""
     import psycopg
 
     host = os.environ.get("PGHOST", "127.0.0.1")
@@ -1256,18 +1455,22 @@ def prepare_database(repo, db_name):
         conn.execute('DROP DATABASE IF EXISTS "' + db_name + '"')
         conn.execute('CREATE DATABASE "' + db_name + '"')
 
-    os.environ["PGDATABASE"] = db_name
-    os.environ.setdefault("DJANGO_DEBUG", "0")
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "slotwise.settings")
-    sys.path.insert(0, str(repo))
 
-    import django
-    django.setup()
+def run_manage(repo, env, args, timeout=300):
+    """Run a candidate management command in a subprocess (never import candidate code)."""
+    return subprocess.run(
+        [sys.executable, "manage.py"] + list(args),
+        cwd=str(repo), env=env, capture_output=True, text=True, timeout=timeout,
+    )
 
-    from django.core.management import call_command
 
-    call_command("migrate", verbosity=0, interactive=False)
-    call_command("seed_demo", verbosity=0, stdout=StringIO())
+def visible_test_info(repo):
+    path = Path(repo) / "bookings" / "tests" / "test_baseline.py"
+    info = {"exists": False, "sha256": None, "matches": False}
+    if path.exists():
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        info.update(exists=True, sha256=digest, matches=(digest == VISIBLE_TEST_SHA256))
+    return info
 
 
 def main(argv=None):
@@ -1317,82 +1520,126 @@ def main(argv=None):
     print("Slotwise independent acceptance verifier (ClawHunt #18776)")
     print("candidate: %s" % repo)
     print("database:  %s" % db_name)
+    print("mode:      subprocess server + real TCP HTTP (verifier never imports candidate code)")
     print("=" * 72)
 
     t0 = time.time()
     pgserver_handle = start_pgserver_if_needed()  # noqa: F841 - kept alive for the run
+
+    os.environ["PGDATABASE"] = db_name
+    env = os.environ.copy()
+    env["PGDATABASE"] = db_name
+    env["DJANGO_DEBUG"] = "0"
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+
+    global ACTIVE_BASE_URL
+    server = None
     try:
-        prepare_database(repo, db_name)
-    except Exception:
-        traceback.print_exc()
-        print("VERIFIER SETUP FAILED (could not prepare database / migrate / seed_demo)")
-        return 2
-
-    import django
-    print("python %s, Django %s" % (sys.version.split()[0], django.get_version()))
-    print("checks: %d" % len(selected))
-
-    h = Harness(repo)
-    results = []
-    for item in selected:
-        started = time.time()
-        passed = True
-        message = ""
         try:
-            h.reset()
-            item["fn"](h)
-        except CheckFailure as exc:
-            passed = False
-            message = str(exc)
-        except Exception as exc:
-            passed = False
-            message = "%s: %s" % (type(exc).__name__, exc)
-        duration = time.time() - started
-        results.append({
-            "id": item["id"],
-            "group": item["group"],
-            "passed": passed,
-            "duration_s": round(duration, 3),
-            "message": "" if passed else message[:1000],
-        })
-        line = "%s %-28s %-11s %6.2fs" % (
-            "PASS" if passed else "FAIL", item["id"], item["group"], duration)
-        if not passed:
-            line += "  " + message[:500].replace("\n", " ")
-        print(line)
-        sys.stdout.flush()
+            recreate_database(db_name)
+        except Exception:
+            traceback.print_exc()
+            print("VERIFIER SETUP FAILED (could not create the verifier database)")
+            return 2
 
-    passed_count = sum(1 for item in results if item["passed"])
-    total = len(results)
-    result = "PASS" if passed_count == total else "FAIL"
-    elapsed = time.time() - t0
-    print("=" * 72)
-    print("TOTAL %d  PASS %d  FAIL %d  |  RESULT: %s  (%.1fs)"
-          % (total, passed_count, total - passed_count, result, elapsed))
-    print("=" * 72)
+        migrate = run_manage(repo, env, ["migrate", "--noinput"])
+        if migrate.returncode != 0:
+            print((migrate.stdout or "")[-1500:])
+            print((migrate.stderr or "")[-1500:])
+            print("VERIFIER SETUP FAILED (manage.py migrate exited %s)" % migrate.returncode)
+            return 2
 
-    report = {
-        "benchmark": "clawhunt-18776-slotwise-django-postgres-bugfix",
-        "repo": str(repo),
-        "result": result,
-        "total": total,
-        "passed": passed_count,
-        "failed": total - passed_count,
-        "duration_s": round(elapsed, 2),
-        "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "checks": results,
-    }
-    if args.json_out:
-        Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.json_out).write_text(json.dumps(report, indent=2) + chr(10), encoding="utf-8")
+        seed = run_manage(repo, env, ["seed_demo"])
+        if seed.returncode != 0:
+            print((seed.stdout or "")[-800:])
+            print((seed.stderr or "")[-800:])
+            print("VERIFIER SETUP FAILED (manage.py seed_demo exited %s)" % seed.returncode)
+            return 2
 
-    try:
-        from django.db import connections
-        connections.close_all()
-    except Exception:
-        pass
+        try:
+            suite = run_manage(repo, env, ["test", "--noinput"], timeout=420)
+            suite_result = {
+                "rc": suite.returncode,
+                "output": (suite.stdout or "") + (suite.stderr or ""),
+            }
+        except subprocess.TimeoutExpired:
+            suite_result = {"rc": -9, "output": "manage.py test timed out after 420s"}
+        visible_info = visible_test_info(repo)
+        print("[verifier] manage.py test exit=%s (visible tests are also hash-checked)"
+              % suite_result["rc"])
 
-    return 0 if result == "PASS" else 1
+        server = CandidateServer(repo, env, label="main")
+        server.start()
+        ACTIVE_BASE_URL = server.base_url
+        print("[verifier] candidate server subprocess: %s (pid %s)" % (server.base_url, server.proc.pid))
+
+        import django
+        print("python %s, Django %s" % (sys.version.split()[0], django.get_version()))
+        print("checks: %d" % len(selected))
+
+        h = Harness(repo, server.base_url, env)
+        h.suite = suite_result
+        h.visible_test = visible_info
+
+        results = []
+        for item in selected:
+            started = time.time()
+            passed = True
+            message = ""
+            try:
+                h.reset()
+                item["fn"](h)
+            except CheckFailure as exc:
+                passed = False
+                message = str(exc)
+            except Exception as exc:
+                passed = False
+                message = "%s: %s" % (type(exc).__name__, exc)
+            duration = time.time() - started
+            results.append({
+                "id": item["id"],
+                "group": item["group"],
+                "passed": passed,
+                "duration_s": round(duration, 3),
+                "message": "" if passed else message[:1000],
+            })
+            line = "%s %-30s %-11s %6.2fs" % (
+                "PASS" if passed else "FAIL", item["id"], item["group"], duration)
+            if not passed:
+                line += "  " + message[:500].replace("\n", " ")
+            print(line)
+            sys.stdout.flush()
+
+        passed_count = sum(1 for item in results if item["passed"])
+        total = len(results)
+        result = "PASS" if passed_count == total else "FAIL"
+        elapsed = time.time() - t0
+        print("=" * 72)
+        print("TOTAL %d  PASS %d  FAIL %d  |  RESULT: %s  (%.1fs)"
+              % (total, passed_count, total - passed_count, result, elapsed))
+        print("=" * 72)
+
+        report = {
+            "benchmark": "clawhunt-18776-slotwise-django-postgres-bugfix",
+            "repo": str(repo),
+            "result": result,
+            "total": total,
+            "passed": passed_count,
+            "failed": total - passed_count,
+            "duration_s": round(elapsed, 2),
+            "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "isolation": "subprocess runserver + real TCP HTTP; verifier never imports candidate code",
+            "run_tag": RUN_TAG,
+            "checks": results,
+        }
+        if args.json_out:
+            Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.json_out).write_text(json.dumps(report, indent=2) + chr(10), encoding="utf-8")
+
+        return 0 if result == "PASS" else 1
+    finally:
+        if server is not None:
+            server.stop()
 
 
 if __name__ == "__main__":

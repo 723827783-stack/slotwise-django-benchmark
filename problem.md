@@ -9,7 +9,7 @@
 | Starter workspace | [`initial/`](initial/) |
 | Normative contract | [`initial/docs/API.md`](initial/docs/API.md) |
 | Reference solution | [`reference/fix.patch`](reference/fix.patch) — `git apply` from `initial/` |
-| Acceptance verifier | [`verifier/verify.py`](verifier/verify.py) — 45 black-box checks |
+| Acceptance verifier | [`verifier/verify.py`](verifier/verify.py) — 47 black-box checks (subprocess-isolated; real HTTP) |
 | Evidence | [`TEST_EVIDENCE.md`](TEST_EVIDENCE.md) · [`matrix.md`](matrix.md) · [`verification-artifacts/`](verification-artifacts/) |
 
 ## Scenario
@@ -122,12 +122,14 @@ Requirements:
    locks, advisory locks, exclusion constraints, serializable transactions,
    …). The verifier widens race windows with temporary PostgreSQL
    `BEFORE INSERT/UPDATE` triggers on `bookings_booking` and starts four
-   separate Python processes for the multi-process check.
+   separate `runserver` processes for the multi-process check. The verifier
+   never imports your code into its own process.
 3. **Parity & regression.** Pages and API share the same rules. Existing
    happy-path behaviour (create, list/filter, day view, form, cancel, series
    creation, exceptions incl. `404` shapes) keeps working. The visible
-   tests must stay green; you may add tests of your own but must not weaken
-   or delete the starter's tests.
+   tests must stay green: `bookings/tests/test_baseline.py` must stay
+   **byte-identical** (its sha256 is checked) and `python manage.py test`
+   must exit 0 with at least 16 tests. Add any new tests in a new file.
 4. **Change boundaries.** You may add migrations, indexes, constraints,
    helper modules and template tweaks. Do **not** rename the `slotwise`
    project package, the `bookings` app, the models or their tables
@@ -137,27 +139,41 @@ Requirements:
 ## How you will be judged
 
 An independent, black-box acceptance verifier (shipped as
-[`verifier/verify.py`](verifier/verify.py)) runs **45 checks** against your
+[`verifier/verify.py`](verifier/verify.py)) runs **47 checks** against your
 workspace: functional API checks, UI/form checks, validation boundaries,
-conflict semantics, reschedule, series (DST + atomicity) and concurrency.
-It only uses the documented HTTP surface (Django test client) plus temporary
-PostgreSQL triggers on `bookings_booking`. It never imports your service
-functions, so **any** correct implementation passes — three different
-mechanisms are verified to pass 45/45:
+conflict semantics, reschedule, series (DST + atomicity), two regression
+checks and concurrency. **It never imports candidate code into its own
+process**: your project runs only in subprocesses (`manage.py migrate`,
+`seed_demo`, `test`, and `runserver` on a local port); checks talk to the
+server over real TCP HTTP (stdlib urllib) and use a separate PostgreSQL
+connection for state reset and for temporary `BEFORE INSERT/UPDATE` triggers
+on `bookings_booking` that widen race windows deterministically. The
+multi-process check starts four separate `runserver` processes.
+
+Inputs are randomised per run (titles, emails, dates, some times) so
+responses cannot be hard-coded. Two regression checks require
+`bookings/tests/test_baseline.py` to be **byte-identical** (sha256 compared)
+and `python manage.py test` to exit 0 with at least 16 tests; put tests you
+add in a new file. The verifier never reads your own tests.
+
+Four different correct implementations are verified to pass 47/47:
 
 | implementation | mechanism | result |
 |---|---|---|
-| `initial/` (starter) | — | **FAIL** 18/45 |
-| `reference/fix.patch` | room row lock (`SELECT … FOR UPDATE`) + local-date anchored series | **PASS** 45/45 |
-| `variants/alt-advisory-lock.patch` | `pg_advisory_xact_lock` | **PASS** 45/45 |
-| `variants/alt-serializable-retry.patch` | `SERIALIZABLE` isolation + 40001 retry | **PASS** 45/45 |
+| `initial/` (starter) | — | **FAIL** 20/47 |
+| `reference/fix.patch` | room row lock (`SELECT … FOR UPDATE`) + local-date anchored series | **PASS** 47/47 |
+| `variants/alt-advisory-lock.patch` | `pg_advisory_xact_lock` | **PASS** 47/47 |
+| `variants/alt-serializable-retry.patch` | `SERIALIZABLE` isolation + 40001 retry | **PASS** 47/47 |
+| `variants/alt-exclusion-constraint.patch` | migration with a PostgreSQL `EXCLUDE USING gist` constraint, `ON CONFLICT DO NOTHING`, no app locks | **PASS** 47/47 |
 
-Six "half-fix" negative controls fail, each on the checks it still violates
-(see [`matrix.md`](matrix.md)): timezone-only fix (21/45),
-non-atomic series (42/45), in-process mutex only (44/45 — caught by the
-multi-process check), cancelled bookings still blocking (43/45),
-reschedule without conflict check (42/45), series drifting in UTC across DST
-(44/45).
+Eight negative controls fail, each on the checks it still violates (see
+[`matrix.md`](matrix.md)): timezone-only fix (23/47), non-atomic series
+(44/47), in-process mutex only (46/47 — caught by the four-process check),
+cancelled bookings still blocking (45/47), reschedule without a conflict
+check (44/47), series drifting in UTC across DST (46/47), the QA
+`sys.modules["__main__"].CHECKS` tampering payload (20/47 — it scored 45/45
+on the old in-process verifier), and deleting the starter's visible test
+file (45/47).
 
 ## Run it
 
@@ -180,8 +196,8 @@ python manage.py runserver 127.0.0.1:8000
 From the package root, the independent verifier and the full matrix:
 
 ```bash
-python verifier/verify.py --repo initial     # -> FAIL 18/45, exit 1
-python scripts/run_matrix.py                 # all 10 cases, ~45 s
+python verifier/verify.py --repo initial     # -> FAIL 20/47, exit 1
+python scripts/run_matrix.py                 # all 13 cases, ~2 min
 ```
 
 ## Deliverable

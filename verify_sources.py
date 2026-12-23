@@ -24,6 +24,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT / "source-manifest.json"
 
+AUTHOR = "空青 (DSH)"
+FILE_LICENSE = "MIT"
+FILE_ORIGIN = "original-authored-for-clawhunt-18776"
+
 EXCLUDED_DIR_PARTS = {
     ".venv", ".scratch", ".pgdata", "__pycache__", ".git", "verification-artifacts",
 }
@@ -100,6 +104,9 @@ def build_manifest():
             "sha256": sha256(path),
             "size": size,
             "role": role_for(rel),
+            "origin": FILE_ORIGIN,
+            "license": FILE_LICENSE,
+            "author": AUTHOR,
         })
         total += size
     return {
@@ -109,7 +116,18 @@ def build_manifest():
         "origin": "original-synthetic",
         "license": "MIT",
         "license_file": "LICENSE",
-        "copyright": "Copyright (c) 2026 Slotwise Benchmark Authors",
+        "copyright": "Copyright (c) 2026 空青 (DSH)",
+        "author": AUTHOR,
+        "contact": "ClawHunt #18776 order conversation thread; DSH workspace owner 空青 (DSH)",
+        "ai_assistance": (
+            "Drafted with a DeepSeek Harness coding agent (django-task-builder) under "
+            "the direction and review of 空青 (DSH); see AUTHORIZATION.md section 6."
+        ),
+        "prior_item_19464": (
+            "Only generic packaging conventions were reused from our earlier ClawHunt "
+            "#19464 item; no problem text, code, data model, schema, tests or prose "
+            "were reused."
+        ),
         "provenance": (
             "All source code, documentation, tests and synthetic data in this package "
             "were written from scratch for ClawHunt #18776. No third-party code, data "

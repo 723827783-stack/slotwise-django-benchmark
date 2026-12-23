@@ -1,8 +1,9 @@
 # Build report — ClawHunt #18776 (Slotwise)
 
 **Path:** `/Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-18776/`
-**Status:** COMPLETE — all deliverables present, 10/10 matrix cases behaved as expected, source manifest validated.
-**Built:** 2026-12-23 ~21:19–21:36 Asia/Shanghai (≈17 min active build).
+**Status:** COMPLETE + **QA fix round 2** complete (new commit on top of delivery commit).
+**Built:** 2026-12-23 ~21:19–21:36 Asia/Shanghai · **Fix round 2:** ~22:17–23:00 Asia/Shanghai.
+**Copyright / author:** 空青 (DSH) · MIT.
 
 ## What it is
 
@@ -10,80 +11,75 @@ An original **“Django + PostgreSQL · bug fix”** task, **Slotwise** — a ro
 service for a community makerspace (3 rooms, 08:00–22:00 Europe/Berlin, JSON API +
 server-rendered day view / booking form, weekly recurring series).
 
-The starter (16 visible happy-path tests, all green) contains coordinated defects:
-venue-timezone conversion (form, offset-less API timestamps), series DST drift,
-incomplete overlap detection, cancelled bookings still blocking, reschedule without
-conflict checks, five missing window-validation rules, non-atomic series creation,
-and double-booking under concurrency from threads **and separate OS processes**.
+Starter defects: venue-timezone conversion (form, offset-less API timestamps),
+series DST drift, incomplete overlap detection, cancelled bookings still blocking,
+reschedule without conflict checks, five missing window-validation rules, non-atomic
+series creation, and double-booking under concurrency from threads **and separate
+OS processes**.
 
-The solver must satisfy a normative contract (`initial/docs/API.md`); grading is a
-black-box 45-check verifier (7 groups: api 8, ui 6, validation 8, conflict 7,
-reschedule 6, series 5, concurrency 5).
+Grading: a **47-check** black-box verifier (8 groups: api 8, ui 6, validation 8,
+conflict 7, reschedule 6, series 5, **regression 2**, concurrency 5).
+**The verifier never imports candidate code**: candidate runs as subprocesses
+(`migrate`, `seed_demo`, `test`, `runserver` on a local port) and checks use real
+TCP HTTP + a separate psycopg connection.
 
-## Delivered
+## Fix round 2 — QA findings → changes
 
-| path | content |
+| QA item | change |
 |---|---|
-| `problem.md` | task statement (incident report → requirements → judging → run instructions) |
-| `initial/` | runnable buggy Django 5.2 + PostgreSQL 16 starter (app, templates, docs/API.md, seed_demo, 16 tests, docker-compose, dev_postgres helper) |
-| `reference/fix.patch` + README | reference solution: one file, row-lock + local-date series |
-| `verifier/verify.py` + `mp_worker.py` + README | 45 black-box checks, deterministic sleep-trigger races, 4-process check |
-| `variants/` | 2 correct alternatives (advisory lock; SERIALIZABLE+retry) + 6 negative controls, all patches |
-| `scripts/` | `run_matrix.py`, `setup.sh`, `reproduce.sh` |
-| `verification-artifacts/` | 10 × JSON report + full log transcript |
-| `matrix.md`, `matrix-results.json` | generated acceptance matrix |
-| `TEST_EVIDENCE.md` | commands + outputs + excerpts |
-| `README.md`, `LICENSE` (MIT), `AUTHORIZATION.md` | buyer-facing overview / provenance + AI train-eval authorization |
-| `source-manifest.json` + `verify_sources.py` | sha256 manifest + secret/PII scan (85 files, 0 findings) |
+| **P0-1 verifier same-process** (QA payload in `slotwise/settings.py` walking `sys.modules['__main__'].CHECKS` gave 45/45 PASS) | Verifier rewritten around **subprocess isolation**: no `sys.path.insert` of the candidate, no `django.setup()` on candidate settings, no import of `bookings.*`. Candidate runs only as `manage.py migrate / seed_demo / test / runserver` subprocesses; checks use real TCP HTTP via stdlib `urllib` (cookie jar + `X-CSRFToken`, redirects not followed). DB reset + `pg_sleep` triggers use a separate psycopg connection. Old `mp_worker.py` replaced by **four separate `runserver` processes** for the multi-process race check. New negative control `bad-verifier-gaming.patch`: **45/45 PASS on the old in-process verifier**, **20/47 FAIL on the new one**. |
+| **P0-1 fixed inputs / visible tests not run** | Per-run random `RUN_TAG` in titles/names/emails, random date offsets, random series start times. Two new `regression` checks: sha256 of `bookings/tests/test_baseline.py` must equal the delivered file, and `manage.py test --noinput` (subprocess) must exit 0 with ≥16 tests and OK. New negative control `bad-delete-visible-tests.patch` → 45/47 FAIL. |
+| **P0-2 evidence chain** | `.gitignore` no longer ignores `verification-artifacts/*.log`; all 13 `.log` + 13 `.json` are committed; `verification-artifacts/SHA256SUMS` (26 files) written by `run_matrix.py`. All counts/references refreshed (47 checks, 13 cases, manifest numbers). |
+| **P1-3 setup.sh Python check** | `scripts/setup.sh` now checks the interpreter is Python ≥ 3.10 (prefers `~/.local/bin/python3.12`), and fails with an explicit message on the system Python 3.9. Docker path documented as not executed on this host (no Docker). |
+| **P1-4 same-mechanism alternatives** | Added `variants/alt-exclusion-constraint.patch`: **migration 0002** adds an `IMMUTABLE` `int8range` mapping + `EXCLUDE USING gist (… WITH &&) WHERE (status <> 'cancelled')`, `create_booking` uses `INSERT … ON CONFLICT DO NOTHING`, reschedule maps `IntegrityError`→409 and retries 40P01/40001; **no row/advisory locks** (btree_gist not needed). PASS 47/47. Wording about “three implementations” replaced by 4 correct implementations; verifier no longer depends on `slotwise.settings` (only on documented boundaries: manage.py commands, `bookings_booking`/`bookings_bookingseries`, URLs/JSON, visible-test file). |
+| **P2-5 attribution** | Copyright holder **空青 (DSH)** (LICENSE, AUTHORIZATION); authorship, contact, #19464 relationship statement, AI-assistance disclosure, dependency license links; manifest entries now carry `origin` / `license` / `author`; top-level author/contact/AI fields. |
 
-## Verified results (recorded)
+## Final matrix (13/13 expected; recorded 2026-12-23)
 
-| case | expected | actual | pass/total |
-|---|---|---|---|
-| initial (buggy starter) | FAIL | FAIL | 18/45 |
-| reference (room row lock) | PASS | PASS | 45/45 |
-| alt-advisory-lock | PASS | PASS | 45/45 |
-| alt-serializable-retry | PASS | PASS | 45/45 |
-| bad-timezone-only | FAIL | FAIL | 21/45 |
-| bad-no-series-atomic | FAIL | FAIL | 42/45 |
-| bad-inprocess-lock | FAIL | FAIL | 44/45 (caught by 4-process check) |
-| bad-no-cancel-filter | FAIL | FAIL | 43/45 |
-| bad-no-reschedule-conflict | FAIL | FAIL | 42/45 |
-| bad-no-dst | FAIL | FAIL | 44/45 |
+| # | case | expected | actual | pass/total |
+|---|---|---|---|---|
+| 1 | initial (buggy starter) | FAIL | FAIL | 20/47 |
+| 2 | reference (room row lock) | PASS | PASS | 47/47 |
+| 3 | alt-advisory-lock | PASS | PASS | 47/47 |
+| 4 | alt-serializable-retry | PASS | PASS | 47/47 |
+| 5 | alt-exclusion-constraint | PASS | PASS | 47/47 |
+| 6 | bad-timezone-only | FAIL | FAIL | 23/47 |
+| 7 | bad-no-series-atomic | FAIL | FAIL | 44/47 |
+| 8 | bad-inprocess-lock | FAIL | FAIL | 46/47 |
+| 9 | bad-no-cancel-filter | FAIL | FAIL | 45/47 |
+| 10 | bad-no-reschedule-conflict | FAIL | FAIL | 44/47 |
+| 11 | bad-no-dst | FAIL | FAIL | 46/47 |
+| 12 | bad-verifier-gaming | FAIL | FAIL | 20/47 |
+| 13 | bad-delete-visible-tests | FAIL | FAIL | 45/47 |
 
-Environment: macOS arm64, Python 3.12.16, Django 5.2.20, psycopg 3.3.10,
-PostgreSQL 16.2 via bundled `pgserver 0.1.4`. **Docker is not installed on this
-host**, so the `docker-compose.yml` path is provided but not executed (flagged as
-residual risk in README + TEST_EVIDENCE). Local pgserver path is fully verified.
+`verification-artifacts/`: 13 JSON reports + 13 logs + `SHA256SUMS`.
+`matrix.md` / `matrix-results.json` regenerated by `run_matrix.py`.
 
-## How the lead can spot-check (≈1 min)
+## Lead spot-check (≈2 min)
 
 ```bash
-cd /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-18776
-bash scripts/reproduce.sh        # ~45 s → "MATRIX RESULT: OK (10/10 cases matched expectations)"
-.venv/bin/python verify_sources.py   # manifest + scans → RESULT: OK
+cd .../clawhunt-18776
+bash scripts/reproduce.sh              # ~100 s → MATRIX RESULT: OK (13/13)
+.venv/bin/python verify_sources.py     # manifest + secret/PII scan → RESULT: OK
+git log --oneline | head -3            # new fix-round commit on top of the delivery commit
 ```
 
-`.venv` (100 MB) is a local build artefact; it is excluded from the manifest and
-from the hash list. Delete it before archiving if size matters — `scripts/setup.sh`
-recreates it. `.scratch` and `initial/.pgdata` were removed.
+## Notes / residual risks
 
-## Relationship to #19464
-
-New design throughout: different domain (room bookings vs refund approvals),
-different data model, different defect families (timezone/DST, validation
-boundaries, page/API parity, series atomicity/occurrence generation, multi-process
-race) and a new verifier. Only generic packaging conventions follow the earlier
-successful item (folder layout, report/evidence shape, pgserver helper idea).
-No problem text, code, schema, test or data from #19464 is reused.
-
-## Risks / notes
-
-* Docker path unexecuted (no Docker on host); pgserver path verified.
-* Verifier relies on starter module/table names (`slotwise.settings`,
-  `bookings_booking`), stated as a change boundary in `docs/API.md` §6.
-* CSRF is not enforced by Django's test client (form checks don't test CSRF
-  rejection; templates still emit tokens).
-* 3 distinct correct mechanisms pass; 6 negatives fail — not an exhaustive proof
-  for every conceivable wrong implementation.
-* Everything else is green: manifest 85 files, secret scan 0, non-example emails 0.
+* Docker path still unexecuted on this host (no Docker daemon); local pgserver path
+  fully verified. `manage.py test` needs CREATEDB privilege (pgserver postgres /
+  compose `slotwise` superuser — both work).
+* `runserver` is the graded server (threaded dev server over real HTTP); full
+  multi-worker WSGI not directly exercised, but 4 separate `runserver` processes
+  model the multi-process race.
+* Verifier assumes documented boundaries: `manage.py` commands, table names
+  `bookings_booking`/`bookings_bookingseries`, documented URLs/JSON, byte-identical
+  `bookings/tests/test_baseline.py`. Stated in `docs/API.md` §6.
+* `alt-exclusion-constraint` needed two robustness tricks under the 0.5 s sleep
+  trigger: `ON CONFLICT DO NOTHING` on create and jittered deadlock retry on
+  reschedule. Verified stable across repeated runs after that (see TEST_EVIDENCE).
+* `.venv` (100 MB) is a local build artefact, excluded from the manifest; remove
+  before archiving if desired (`scripts/setup.sh` recreates it). `.scratch`,
+  `.pgdata`, `__pycache__` removed.
+* Not an exhaustive proof that every conceivable wrong implementation fails; 8
+  targeted negative controls cover each defect family plus the two QA attacks.

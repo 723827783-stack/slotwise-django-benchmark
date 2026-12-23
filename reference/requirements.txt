@@ -1,2 +1,0 @@
-Django==5.2.20
-psycopg[binary]==3.3.10

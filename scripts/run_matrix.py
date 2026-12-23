@@ -10,6 +10,7 @@ separate process.  The whole matrix is reproducible with one command:
 Outputs:
     verification-artifacts/<NN>-<slug>.json   machine readable report per case
     verification-artifacts/<NN>-<slug>.log    full stdout+stderr per case
+    verification-artifacts/SHA256SUMS         sha256 of every recorded evidence file
     matrix-results.json                       summary consumed by TEST_EVIDENCE.md
     matrix.md                                 human readable table
 """
@@ -35,7 +36,7 @@ CASES = [
         "label": "initial — buggy baseline",
         "patch": None,
         "expected": "FAIL",
-        "note": "starter workspace as shipped",
+        "note": "starter workspace as shipped (visible tests green, 20/47 checks)",
     },
     {
         "slug": "reference",
@@ -59,6 +60,13 @@ CASES = [
         "note": "PostgreSQL SSI with 40001 retry; no explicit locks",
     },
     {
+        "slug": "alt-exclusion-constraint",
+        "label": "alt — PostgreSQL EXCLUDE constraint migration (no app locks)",
+        "patch": "variants/alt-exclusion-constraint.patch",
+        "expected": "PASS",
+        "note": "migration 0002 adds int8range gist exclusion constraint; no row/advisory locks",
+    },
+    {
         "slug": "bad-timezone-only",
         "label": "negative — only the timezone conversion fixed",
         "patch": "variants/bad-timezone-only.patch",
@@ -77,7 +85,7 @@ CASES = [
         "label": "negative — in-process mutex only",
         "patch": "variants/bad-inprocess-lock.patch",
         "expected": "FAIL",
-        "note": "threading.RLock passes threads but fails separate OS processes",
+        "note": "threading.RLock passes threads but fails the four separate server processes",
     },
     {
         "slug": "bad-no-cancel-filter",
@@ -99,6 +107,20 @@ CASES = [
         "patch": "variants/bad-no-dst.patch",
         "expected": "FAIL",
         "note": "occurrences = first_start + 7*24h instead of local-date anchored",
+    },
+    {
+        "slug": "bad-verifier-gaming",
+        "label": "negative — QA verifier-tampering payload in settings.py",
+        "patch": "variants/bad-verifier-gaming.patch",
+        "expected": "FAIL",
+        "note": "sys.modules['__main__'].CHECKS hook from QA: 45/45 on the old in-process verifier, 20/47 on the isolated one",
+    },
+    {
+        "slug": "bad-delete-visible-tests",
+        "label": "negative — reference solution but visible tests deleted",
+        "patch": "variants/bad-delete-visible-tests.patch",
+        "expected": "FAIL",
+        "note": "bookings/tests/test_baseline.py deleted: caught by hash + manage.py test checks",
     },
 ]
 
@@ -223,6 +245,20 @@ def write_matrix_md(rows, meta):
     (ROOT / "matrix.md").write_text("\n".join(lines), encoding="utf-8")
 
 
+def write_artifact_sums():
+    """Write verification-artifacts/SHA256SUMS for the recorded evidence files."""
+    import hashlib
+
+    lines = []
+    for path in sorted(ARTIFACTS.iterdir()):
+        if path.name == "SHA256SUMS" or not path.is_file():
+            continue
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        lines.append("%s  %s" % (digest, path.name))
+    (ARTIFACTS / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return len(lines)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Run the full Slotwise acceptance matrix")
     parser.add_argument("--only", default=None, help="comma-separated case slugs to run")
@@ -292,6 +328,8 @@ def main(argv=None):
     else:
         previous_path.write_text(json.dumps(meta, indent=2) + chr(10), encoding="utf-8")
         write_matrix_md(rows, meta)
+        sums_count = write_artifact_sums()
+        print("wrote verification-artifacts/SHA256SUMS (%d files)" % sums_count)
 
     print("=" * 78)
     print("MATRIX RESULT: %s (%d/%d cases matched expectations)"

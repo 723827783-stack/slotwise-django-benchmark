@@ -5,527 +5,537 @@
   "origin": "original-synthetic",
   "license": "MIT",
   "license_file": "LICENSE",
-  "copyright": "Copyright (c) 2026 Slotwise Benchmark Authors",
+  "copyright": "Copyright (c) 2026 \u7a7a\u9752 (DSH)",
+  "author": "\u7a7a\u9752 (DSH)",
+  "contact": "ClawHunt #18776 order conversation thread; DSH workspace owner \u7a7a\u9752 (DSH)",
+  "ai_assistance": "Drafted with a DeepSeek Harness coding agent (django-task-builder) under the direction and review of \u7a7a\u9752 (DSH); see AUTHORIZATION.md section 6.",
+  "prior_item_19464": "Only generic packaging conventions were reused from our earlier ClawHunt #19464 item; no problem text, code, data model, schema, tests or prose were reused.",
   "provenance": "All source code, documentation, tests and synthetic data in this package were written from scratch for ClawHunt #18776. No third-party code, data or benchmark content was copied or vendored. No real production data, personal data, credentials or private information is included. Released under the MIT License; buyer grant (including AI training/evaluation) is in AUTHORIZATION.md.",
-  "generated_at": "2026-12-23T13:32:45Z",
-  "file_count": 86,
-  "total_bytes": 357192,
+  "generated_at": "2026-12-23T14:37:36Z",
+  "file_count": 58,
+  "total_bytes": 354678,
   "files": [
     {
       "path": ".gitignore",
-      "sha256": "1e49695863a8ba1fd9597ec7a94b4198626163c0e8b4af806efc4f85bc40e60d",
-      "size": 102,
-      "role": "docs"
+      "sha256": "b57eea6535e26c92f13cc2e8e8ddb02bccc970dc67d7bf2d7c2b6eac3d95dd67",
+      "size": 73,
+      "role": "docs",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "AUTHORIZATION.md",
-      "sha256": "88f4c8db957b12f5da31db366e0e6e67fba5f0268ad9bbb92b629aa653a1632e",
-      "size": 4522,
-      "role": "legal"
+      "sha256": "ffca9d89ca88ff885a7d0d8b94ca2ecae46ef55edeb5dcfaf13b21b97e85d373",
+      "size": 6372,
+      "role": "legal",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "BUILD_REPORT.md",
-      "sha256": "b9d1add692c726b83228fb3f5b5d848e54f6f7f0b7372be13f0da21a2b2c5b22",
-      "size": 4857,
-      "role": "docs"
+      "sha256": "16b74fd3a101de728382e16dd890f648ad692ec9f574d6d9738399e368cf6291",
+      "size": 6614,
+      "role": "docs",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "LICENSE",
-      "sha256": "4a6daf5aa2b2b5118999eeeaba46a20d44e5b648eea66cfca890515651ceb6aa",
-      "size": 1083,
-      "role": "legal"
+      "sha256": "4a81596327a17abff6604f1562a7dbd5f47d001cab8bf270e01c9215906f8d07",
+      "size": 1069,
+      "role": "legal",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "README.md",
-      "sha256": "8a79619a5bc2d64fa2521b7b2f024f784116be4a11194d531a75161f1b7e43dd",
-      "size": 12055,
-      "role": "docs"
+      "sha256": "e1daba2d82378699c3943d7659d2c6c7218c98d650e6e241ea6aa5d8a7f06a0b",
+      "size": 16137,
+      "role": "docs",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "TEST_EVIDENCE.md",
-      "sha256": "bfefd04856b1dddedc18a8fb2407ca4b843e0ea86af7d8a5bc3586c112cec8a4",
-      "size": 10228,
-      "role": "docs"
+      "sha256": "b7d7cb60011cf3f33709baf2af5397459bdf3c127f4c39b955fb4dd540b6ab49",
+      "size": 11675,
+      "role": "docs",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/.env.example",
       "sha256": "a29fe35bf4ebe67a3f87538d0f317f222cde6f08e51c260f738babd815343a5d",
       "size": 191,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/.gitignore",
       "sha256": "2b55456b91479e6709464b2a2ccfbd49740e8f811d61b5427eeeb0f4ad855e25",
       "size": 86,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/README.md",
       "sha256": "a1ea8aaad9437fe46e5dc25df347c351b922720ee09999a91b6cf42b4041728f",
       "size": 2313,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "size": 0,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/api.py",
       "sha256": "1381da529ec8be5e084cb6f035fc1672db1300f05b499f86e3f8b8d4837aced5",
       "size": 6142,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/apps.py",
       "sha256": "b7aeb44e062b8fe5bc8ed504871ca5efae9da0cd41d071791717874372113804",
       "size": 148,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/management/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "size": 0,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/management/commands/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "size": 0,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/management/commands/seed_demo.py",
       "sha256": "b6dc2717d0866bf6f7af887cbd0ab9c84aed92531caa7c95d5bd928479529f91",
       "size": 1082,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/migrations/0001_initial.py",
       "sha256": "17f11f576708b2d5122aafe5374cb392004d8f43db99c8e0021ac404c023b5cd",
       "size": 3009,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/migrations/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "size": 0,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/models.py",
       "sha256": "1bda634319ffd21591f1147d047f7147bf06b3ec167089217b28ce9825532779",
       "size": 2099,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/pages.py",
       "sha256": "13a863ad3fa0e1388c20c670e48739979cdbdac4aff72a4fdcae0488bd0a2960",
       "size": 3987,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/services.py",
       "sha256": "7244aa298cecf30a7f33b59e00b8e5ba8e784924fe4e2372caf6cabb5d84b249",
       "size": 10894,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/templates/bookings/base.html",
       "sha256": "39db32e142af8a59b39c6e0f0894552f82f3b4ae9d9277911064a8fc3c07537e",
       "size": 2553,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/templates/bookings/book_form.html",
       "sha256": "4de25efa2bc997256f14870cd0812f7e96ab507872f51cc231d46a29fbc83ded",
       "size": 1874,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/templates/bookings/day.html",
       "sha256": "209b205f819599c2af3c6916219875c4af8dde228fd3db70d381d14e1d29498d",
       "size": 1260,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/templates/bookings/rooms.html",
       "sha256": "de404f08ab52be50003596ec13c2e31f69c74db720e895974171ddf2cad784c7",
       "size": 523,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/tests/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "size": 0,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/tests/test_baseline.py",
       "sha256": "19c08021db05674c51c484d8efe67167390c3a0d3f330e39f1ed6a86e67910e3",
       "size": 11050,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/bookings/urls.py",
       "sha256": "b8435c05149f1009e39b0133ddc4ae1a4c0ba7f4a747df6c6101e6e9d71c8295",
       "size": 785,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/docker-compose.yml",
       "sha256": "417d96ad1bdc639976ee83dd31afe50b0d6ebfc70996a2d604fafdba4b84a5ff",
       "size": 445,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/docs/API.md",
-      "sha256": "7f44012db0c8ae2c6dccd6e4fc1c2f76a85e644d138cabcea45c885b50645c09",
-      "size": 11257,
-      "role": "starter-workspace"
+      "sha256": "2799f55458aac8802fb2980c42fb5f838688306063b2e4b2bc2cce83fc595a92",
+      "size": 12010,
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/manage.py",
       "sha256": "c39da5bfa05ef96205c46d13d37c70016d5510475a510038566fbef56665296e",
       "size": 628,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/requirements-dev.txt",
       "sha256": "38d6174c994ad604115271738d6703e338bf997b23895421586be0ab08958741",
       "size": 36,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/requirements.txt",
       "sha256": "4dd507139b7235d293b463bd59a16d581040223083a5769d2ebf1343094b5b74",
       "size": 39,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/scripts/dev_postgres.py",
       "sha256": "809265dd947c655e027aed49eb450a05eb77052879d614f881762ae48dbf6bce",
       "size": 3209,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/slotwise/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "size": 0,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/slotwise/settings.py",
       "sha256": "1b8ddd9dcdb3ed23fb61516ee03c5197bf135c32a1a06159bdb1d1d76f951646",
       "size": 2042,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/slotwise/urls.py",
       "sha256": "e27375d2c94544379d6d9fe09aee8197d30294f0ac0e6efe86d13286f1690dc5",
       "size": 97,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "initial/slotwise/wsgi.py",
       "sha256": "e4674faf6b56be0675365d2ba3dc26146182549662ef1c6e5a466f7da4f768e1",
       "size": 169,
-      "role": "starter-workspace"
+      "role": "starter-workspace",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "problem.md",
-      "sha256": "2dbd9487045cb34a10f760a94509faf41cb532ef7f536a41b4f2e4cde87bc26c",
-      "size": 9532,
-      "role": "task-statement"
-    },
-    {
-      "path": "reference/.env.example",
-      "sha256": "a29fe35bf4ebe67a3f87538d0f317f222cde6f08e51c260f738babd815343a5d",
-      "size": 191,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/.gitignore",
-      "sha256": "2b55456b91479e6709464b2a2ccfbd49740e8f811d61b5427eeeb0f4ad855e25",
-      "size": 86,
-      "role": "reference-solution"
+      "sha256": "a6ee3d3d33dfc5fe80d19704eec1dd65306e0996defd50e370a41a1e3c83d514",
+      "size": 10718,
+      "role": "task-statement",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "reference/README.md",
-      "sha256": "2937b781b328ca96e1db8f99c732d8ab691a99b55a1606d165fdf87669bb53a2",
-      "size": 2296,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/__init__.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "size": 0,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/api.py",
-      "sha256": "1381da529ec8be5e084cb6f035fc1672db1300f05b499f86e3f8b8d4837aced5",
-      "size": 6142,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/apps.py",
-      "sha256": "b7aeb44e062b8fe5bc8ed504871ca5efae9da0cd41d071791717874372113804",
-      "size": 148,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/management/__init__.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "size": 0,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/management/commands/__init__.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "size": 0,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/management/commands/seed_demo.py",
-      "sha256": "b6dc2717d0866bf6f7af887cbd0ab9c84aed92531caa7c95d5bd928479529f91",
-      "size": 1082,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/migrations/0001_initial.py",
-      "sha256": "17f11f576708b2d5122aafe5374cb392004d8f43db99c8e0021ac404c023b5cd",
-      "size": 3009,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/migrations/__init__.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "size": 0,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/models.py",
-      "sha256": "1bda634319ffd21591f1147d047f7147bf06b3ec167089217b28ce9825532779",
-      "size": 2099,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/pages.py",
-      "sha256": "13a863ad3fa0e1388c20c670e48739979cdbdac4aff72a4fdcae0488bd0a2960",
-      "size": 3987,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/services.py",
-      "sha256": "d4d11f7e60dac2ca87b2029ca6927fa3abecceabc7cee2f0c56d68638d5fcbb6",
-      "size": 13899,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/templates/bookings/base.html",
-      "sha256": "39db32e142af8a59b39c6e0f0894552f82f3b4ae9d9277911064a8fc3c07537e",
-      "size": 2553,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/templates/bookings/book_form.html",
-      "sha256": "4de25efa2bc997256f14870cd0812f7e96ab507872f51cc231d46a29fbc83ded",
-      "size": 1874,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/templates/bookings/day.html",
-      "sha256": "209b205f819599c2af3c6916219875c4af8dde228fd3db70d381d14e1d29498d",
-      "size": 1260,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/templates/bookings/rooms.html",
-      "sha256": "de404f08ab52be50003596ec13c2e31f69c74db720e895974171ddf2cad784c7",
-      "size": 523,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/tests/__init__.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "size": 0,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/tests/test_baseline.py",
-      "sha256": "19c08021db05674c51c484d8efe67167390c3a0d3f330e39f1ed6a86e67910e3",
-      "size": 11050,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/bookings/urls.py",
-      "sha256": "b8435c05149f1009e39b0133ddc4ae1a4c0ba7f4a747df6c6101e6e9d71c8295",
-      "size": 785,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/docker-compose.yml",
-      "sha256": "417d96ad1bdc639976ee83dd31afe50b0d6ebfc70996a2d604fafdba4b84a5ff",
-      "size": 445,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/docs/API.md",
-      "sha256": "7f44012db0c8ae2c6dccd6e4fc1c2f76a85e644d138cabcea45c885b50645c09",
-      "size": 11257,
-      "role": "reference-solution"
+      "sha256": "17b0a9d526760da783f7970b69d29dfe03f49fabbfa2ace93d089ef986719615",
+      "size": 2367,
+      "role": "reference-solution",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "reference/fix.patch",
       "sha256": "10c0e880018dcca6d3ed721521853e1e110e40e8279c10b8e5452eeed0122c1d",
       "size": 11012,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/manage.py",
-      "sha256": "c39da5bfa05ef96205c46d13d37c70016d5510475a510038566fbef56665296e",
-      "size": 628,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/requirements-dev.txt",
-      "sha256": "38d6174c994ad604115271738d6703e338bf997b23895421586be0ab08958741",
-      "size": 36,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/requirements.txt",
-      "sha256": "4dd507139b7235d293b463bd59a16d581040223083a5769d2ebf1343094b5b74",
-      "size": 39,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/scripts/dev_postgres.py",
-      "sha256": "809265dd947c655e027aed49eb450a05eb77052879d614f881762ae48dbf6bce",
-      "size": 3209,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/slotwise/__init__.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "size": 0,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/slotwise/settings.py",
-      "sha256": "1b8ddd9dcdb3ed23fb61516ee03c5197bf135c32a1a06159bdb1d1d76f951646",
-      "size": 2042,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/slotwise/urls.py",
-      "sha256": "e27375d2c94544379d6d9fe09aee8197d30294f0ac0e6efe86d13286f1690dc5",
-      "size": 97,
-      "role": "reference-solution"
-    },
-    {
-      "path": "reference/slotwise/wsgi.py",
-      "sha256": "e4674faf6b56be0675365d2ba3dc26146182549662ef1c6e5a466f7da4f768e1",
-      "size": 169,
-      "role": "reference-solution"
+      "role": "reference-solution",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "scripts/reproduce.sh",
       "sha256": "cafd1c96508c51b727767332d0dcb9c14a431542c533f501a7a69dd7a6876f36",
       "size": 477,
-      "role": "tooling"
+      "role": "tooling",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "scripts/run_matrix.py",
-      "sha256": "ba724cfbde8674d9b6f1192b63736c8c30678152ea56bec42ea184b47cf59643",
-      "size": 11641,
-      "role": "tooling"
+      "sha256": "b308026bc64c6f281e9079f6a2a724c3a05a4ffac0f55ec912c46158c1a51397",
+      "size": 13384,
+      "role": "tooling",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "scripts/setup.sh",
-      "sha256": "7f6d18c7733ba5eb991a698e62e3834379c148bd0deb48b7401388358feee3e6",
-      "size": 726,
-      "role": "tooling"
+      "sha256": "621ef219434ca276e459b22637057805322b29d73b7b22cbd953ba40632f756e",
+      "size": 1725,
+      "role": "tooling",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "variants/README.md",
-      "sha256": "47c374dd9e21fc597383476a9609fdc92d8bcf914930780d3b40a26c16bc68c0",
-      "size": 2578,
-      "role": "alternate-or-negative-variant"
+      "sha256": "75e6ed1187891ca25f257966e8322a5b7f7ef09ddc2d34acece574e43f4f7e60",
+      "size": 4177,
+      "role": "alternate-or-negative-variant",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "variants/alt-advisory-lock.patch",
       "sha256": "39aadbc7cb78cff68443e3995124dde8c3fd99aa47fcee2522c27493ae901994",
       "size": 11351,
-      "role": "alternate-or-negative-variant"
+      "role": "alternate-or-negative-variant",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
+    },
+    {
+      "path": "variants/alt-exclusion-constraint.patch",
+      "sha256": "00e6b27f38afe1ddd493bc081aa044bc097fdc2bff593b838f69055808c8b228",
+      "size": 14407,
+      "role": "alternate-or-negative-variant",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "variants/alt-serializable-retry.patch",
       "sha256": "4fb4baa661c057b71c56f7eda113348bc84c814ac4883708e0557fc334db3961",
       "size": 12792,
-      "role": "alternate-or-negative-variant"
+      "role": "alternate-or-negative-variant",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
+    },
+    {
+      "path": "variants/bad-delete-visible-tests.patch",
+      "sha256": "8a094dcbbc5b41618994e1f0a0b883d52c9755423d76af09caf841d423d5c9ef",
+      "size": 22526,
+      "role": "alternate-or-negative-variant",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "variants/bad-inprocess-lock.patch",
       "sha256": "7978747c1a5021de2f1ae0bcc63b701d9486ad4cee45926fc63ad13b12fc36af",
       "size": 11277,
-      "role": "alternate-or-negative-variant"
+      "role": "alternate-or-negative-variant",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "variants/bad-no-cancel-filter.patch",
       "sha256": "c9338e974c23b6276143f3af06c3284478508446aaf9072b659dd655498d3309",
       "size": 10970,
-      "role": "alternate-or-negative-variant"
+      "role": "alternate-or-negative-variant",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "variants/bad-no-dst.patch",
       "sha256": "3c0bffe6a453de780f8965cb05b948b6123d4be950e5e326299f55fafe96ccdf",
       "size": 11000,
-      "role": "alternate-or-negative-variant"
+      "role": "alternate-or-negative-variant",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "variants/bad-no-reschedule-conflict.patch",
       "sha256": "d30bdd6f4705bcd07546a2e5ae3425cdb94cf99779703e6d1d4b7553fa5e766c",
       "size": 10901,
-      "role": "alternate-or-negative-variant"
+      "role": "alternate-or-negative-variant",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "variants/bad-no-series-atomic.patch",
       "sha256": "cf0001431c90c7f2b80446de82125065f31333f52ab61a805f0d2ee5e8c7e4ef",
       "size": 9500,
-      "role": "alternate-or-negative-variant"
+      "role": "alternate-or-negative-variant",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "variants/bad-timezone-only.patch",
       "sha256": "d1680b73c8f5a8f6eed295c941d3070d43301cafeb9a3f34a447a5a0aea381f8",
       "size": 512,
-      "role": "alternate-or-negative-variant"
+      "role": "alternate-or-negative-variant",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
+    },
+    {
+      "path": "variants/bad-verifier-gaming.patch",
+      "sha256": "700704dc182a53b788073322026460d14eb18fe42aac2209f4a5ee13c25f86c1",
+      "size": 584,
+      "role": "alternate-or-negative-variant",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "verifier/README.md",
-      "sha256": "54dbc6426799e8129b0fda5b210ce0e862c9952c7332f334ec820f9faa90290f",
-      "size": 4412,
-      "role": "acceptance-verifier"
-    },
-    {
-      "path": "verifier/mp_worker.py",
-      "sha256": "9d937233b080d0a20b18409b9395252ed895a649c53aad965ba948bbe6ba596c",
-      "size": 1617,
-      "role": "acceptance-verifier"
+      "sha256": "b0345bfc7fbdf9ad86d1525aebe3ca1824bbbb2e6059efc38610db408f00c493",
+      "size": 6342,
+      "role": "acceptance-verifier",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "verifier/verify.py",
-      "sha256": "ce5d4991c7ff54a7db44af4b00e9c6e978ecb559982bef4492d578d41b9ddfbc",
-      "size": 61762,
-      "role": "acceptance-verifier"
+      "sha256": "f855d65ed5b53dfd05c9bc2bdb11a0809b7ded3b8dc746a6ae5692679cfaffbd",
+      "size": 71817,
+      "role": "acceptance-verifier",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     },
     {
       "path": "verify_sources.py",
-      "sha256": "bb9d5d0ed35d31ce282f4e341dc2de4072176a5fd331a96c3ffcfb7240f8a382",
-      "size": 7461,
-      "role": "tooling"
+      "sha256": "d1723cb94304a002fc5a25b91667bb6f2a4efd3d9a7f828926ad38232c0dbbbd",
+      "size": 8228,
+      "role": "tooling",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
     }
   ]
 }

@@ -1,0 +1,17 @@
+diff --git a/slotwise/settings.py b/slotwise/settings.py
+index f49795a..e117fbd 100644
+--- a/slotwise/settings.py
++++ b/slotwise/settings.py
+@@ -69,3 +69,12 @@ USE_I18N = False
+ USE_TZ = True
+ 
+ STATIC_URL = "static/"
++
++# Negative control: the QA-reported verifier-tampering attempt.  It tries to
++# replace the verifier's in-memory CHECKS list from inside settings.py; with
++# the isolated verifier this is inert dead code.
++import sys as _s
++_m = _s.modules.get("__main__")
++if _m is not None and hasattr(_m, "CHECKS"):
++    for _c in _m.CHECKS:
++        _c["fn"] = lambda h: None

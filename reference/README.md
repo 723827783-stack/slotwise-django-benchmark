@@ -13,7 +13,8 @@ git apply /absolute/path/to/reference/fix.patch    # works outside a git repo
 # (or: patch -p1 < /absolute/path/to/reference/fix.patch)
 ```
 
-Then run `python verifier/verify.py --repo /tmp/slotwise-fixed` → 45/45 PASS.
+Then run `python verifier/verify.py --repo /tmp/slotwise-fixed` → 47/47 PASS
+(isolated verifier: subprocess `runserver` + real TCP HTTP, 47 checks).
 
 ## What the patch changes (root causes)
 

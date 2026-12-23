@@ -1,0 +1,60 @@
+========================================================================
+Slotwise independent acceptance verifier (ClawHunt #18776)
+candidate: /private/var/folders/fg/zmbjlrrd6rxb8_w3ck37zfdw0000gq/T/slotwise_matrix_oust5qbj/repo
+database:  slotwise_verify
+mode:      subprocess server + real TCP HTTP (verifier never imports candidate code)
+========================================================================
+[verifier] manage.py test exit=0 (visible tests are also hash-checked)
+[verifier] candidate server subprocess: http://127.0.0.1:63859 (pid 32276)
+python 3.12.16, Django 5.2.20
+checks: 47
+PASS api_health                     api           0.01s
+PASS api_rooms                      api           0.01s
+PASS api_create_get                 api           0.04s
+PASS api_list_filters               api           0.06s
+PASS api_not_found                  api           0.02s
+PASS api_validation_basic           api           0.02s
+PASS api_cancel_idempotent          api           0.03s
+PASS api_naive_local_time           api           0.01s
+PASS ui_rooms_index                 ui            0.01s
+PASS ui_day_view                    ui            0.03s
+PASS ui_form_creates_local          ui            0.02s
+PASS ui_form_conflict               ui            0.02s
+PASS ui_form_validation             ui            0.02s
+PASS ui_cancel_form                 ui            0.04s
+PASS val_opening_start              validation    0.01s
+PASS val_opening_end                validation    0.01s
+PASS val_open_boundaries            validation    0.02s
+PASS val_duration_limits            validation    0.02s
+PASS val_alignment                  validation    0.02s
+PASS val_same_local_day             validation    0.01s
+PASS val_past                       validation    0.01s
+PASS val_details                    validation    0.01s
+PASS conf_exact_overlap             conflict      0.03s
+PASS conf_partial_left              conflict      0.02s
+PASS conf_partial_right             conflict      0.02s
+PASS conf_contained                 conflict      0.02s
+PASS conf_contains                  conflict      0.03s
+PASS conf_adjacent_allowed          conflict      0.03s
+PASS conf_cancelled_frees_slot      conflict      0.03s
+PASS resched_happy                  reschedule    0.03s
+FAIL resched_conflict               reschedule    0.02s  reschedule onto another booking: expected HTTP 409, got 200: {"id": 1, "reference": "BK-00001", "room": "atrium", "room_name": "Atrium", "title": "A", "organiser_name": "Rae Verifier 111bfa", "organiser_email": "rae.111bfa@example.test", "starts_at": "2027-03-30T12:00:00Z", "ends_at": "2027-03-30T14:00:00Z", "status": "confirmed", "series_id": null, "created_at": "2026-12-23T14:
+PASS resched_self_overlap_ok        reschedule    0.03s
+PASS resched_validation             reschedule    0.03s
+PASS resched_cancelled_terminal     reschedule    0.03s
+FAIL resched_partial_fields         reschedule    0.03s  partial reschedule into a conflict: expected HTTP 409, got 200: {"id": 1, "reference": "BK-00001", "room": "atrium", "room_name": "Atrium", "title": "A", "organiser_name": "Rae Verifier 111bfa", "organiser_email": "rae.111bfa@example.test", "starts_at": "2027-03-25T09:00:00Z", "ends_at": "2027-03-25T11:30:00Z", "status": "confirmed", "series_id": null, "created_at": "2026-12-23T14:
+PASS series_create                  series        0.02s
+PASS series_dst_wallclock           series        0.01s
+PASS series_atomic_conflict         series        0.03s
+PASS series_atomic_validation       series        0.02s
+PASS series_params_validation       series        0.04s
+PASS regression_visible_tests_intact regression    0.01s
+PASS regression_visible_suite_green regression    0.01s
+PASS conc_create_storm              concurrency   0.57s
+PASS conc_create_overlapping        concurrency   0.56s
+FAIL conc_reschedule_same_slot      concurrency   1.05s  2 concurrent reschedules to the same target slot: expected exactly one success, got statuses [200, 200]
+PASS conc_different_rooms           concurrency   0.57s
+PASS conc_multiprocess_create       concurrency   1.79s
+========================================================================
+TOTAL 47  PASS 44  FAIL 3  |  RESULT: FAIL  (6.8s)
+========================================================================
