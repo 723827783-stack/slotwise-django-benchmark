@@ -1,0 +1,9 @@
+.venv/
+.venv*/
+.scratch/
+.pgdata/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+verification-artifacts/*.log
