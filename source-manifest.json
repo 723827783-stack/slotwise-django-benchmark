@@ -11,9 +11,9 @@
   "ai_assistance": "Drafted with a DeepSeek Harness coding agent (django-task-builder) under the direction and review of \u7a7a\u9752 (DSH); see AUTHORIZATION.md section 6.",
   "prior_item_19464": "Only generic packaging conventions were reused from our earlier ClawHunt #19464 item; no problem text, code, data model, schema, tests or prose were reused.",
   "provenance": "All source code, documentation, tests and synthetic data in this package were written from scratch for ClawHunt #18776. No third-party code, data or benchmark content was copied or vendored. No real production data, personal data, credentials or private information is included. Released under the MIT License; buyer grant (including AI training/evaluation) is in AUTHORIZATION.md.",
-  "generated_at": "2026-12-23T14:37:36Z",
-  "file_count": 58,
-  "total_bytes": 354678,
+  "generated_at": "2026-12-25T21:14:09Z",
+  "file_count": 59,
+  "total_bytes": 360128,
   "files": [
     {
       "path": ".gitignore",
@@ -37,6 +37,15 @@
       "path": "BUILD_REPORT.md",
       "sha256": "16b74fd3a101de728382e16dd890f648ad692ec9f574d6d9738399e368cf6291",
       "size": 6614,
+      "role": "docs",
+      "origin": "original-authored-for-clawhunt-18776",
+      "license": "MIT",
+      "author": "\u7a7a\u9752 (DSH)"
+    },
+    {
+      "path": "BUYER_START_HERE.md",
+      "sha256": "535e0f62fb03098fc3c7f5d107237d98a63d3e430b6eaeb7f49cd9c1de07bcea",
+      "size": 5450,
       "role": "docs",
       "origin": "original-authored-for-clawhunt-18776",
       "license": "MIT",
